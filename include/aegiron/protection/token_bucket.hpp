@@ -1,14 +1,14 @@
 #pragma once
 
-#include "minishield/core/types.hpp"
-#include "minishield/core/config.hpp"
+#include "aegiron/core/types.hpp"
+#include "aegiron/core/config.hpp"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <stdexcept>
 
-namespace minishield {
+namespace aegiron {
 
 class TokenBucket {
 public:
@@ -22,7 +22,7 @@ public:
             capacity_ <= 0.0 || refill_per_second_ <= 0.0 ||
             capacity_ > hard_max_rate_value ||
             refill_per_second_ > hard_max_rate_value) {
-            throw std::invalid_argument("MiniShield token-bucket parameters are invalid");
+            throw std::invalid_argument("Aegiron token-bucket parameters are invalid");
         }
     }
 
@@ -59,4 +59,4 @@ private:
     Clock::time_point last_refill_;
 };
 
-} // namespace minishield
+} // namespace aegiron

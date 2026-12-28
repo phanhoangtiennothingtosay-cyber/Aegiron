@@ -1,6 +1,6 @@
 #pragma once
 
-#include "minishield/core/config.hpp"
+#include "aegiron/core/config.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,7 +13,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace minishield {
+namespace aegiron {
 
 struct IpSecondSnapshot {
     std::string client_key;
@@ -34,7 +34,7 @@ public:
           suspicion_window_(suspicion_window_seconds ? suspicion_window_seconds : 1) {
         if (max_clients_ == 0 || max_clients_ > hard_max_tracked_clients ||
             suspicion_window_ > hard_max_suspicion_window_seconds) {
-            throw std::invalid_argument("MiniShield timeline configuration exceeds hard limits");
+            throw std::invalid_argument("Aegiron timeline configuration exceeds hard limits");
         }
     }
 
@@ -147,4 +147,4 @@ private:
     std::unordered_map<std::string, Entry> entries_;
 };
 
-} // namespace minishield
+} // namespace aegiron

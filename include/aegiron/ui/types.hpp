@@ -2,7 +2,7 @@
 
 #include <string_view>
 
-namespace minishield {
+namespace aegiron {
 
 enum class UIError {
     None,
@@ -33,11 +33,11 @@ struct UIResult {
             case UIError::InvalidWidgetId: return "widget ID must contain 1-128 non-control bytes";
             case UIError::NoHandler: return "no click handler is registered";
             case UIError::NotInitialized: return "call Shield::protect() before using management actions";
-            case UIError::UnboundProperty: return "toggle is not bound to a MiniShield property";
+            case UIError::UnboundProperty: return "toggle is not bound to a Aegiron property";
             case UIError::CallbackFailed: return "a user callback threw an exception";
             case UIError::CallbackFailedAfterCommit: return "state was changed, but the callback threw an exception";
             case UIError::Unauthorized: return "runtime protection disable is not authorized";
-            case UIError::InvalidAction: return "unknown MiniShield UI action";
+            case UIError::InvalidAction: return "unknown Aegiron UI action";
         }
         return "unknown UI error";
     }
@@ -71,4 +71,4 @@ namespace detail {
 }
 
 } // namespace detail
-} // namespace minishield
+} // namespace aegiron

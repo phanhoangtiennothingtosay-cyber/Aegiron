@@ -1,7 +1,7 @@
 #pragma once
 
-#include "minishield/shield.hpp"
-#include "minishield/ui/types.hpp"
+#include "aegiron/shield.hpp"
+#include "aegiron/ui/types.hpp"
 
 #include <concepts>
 #include <functional>
@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace minishield {
+namespace aegiron {
 
 class ButtonBinding {
 private:
@@ -138,4 +138,4 @@ private:
     std::shared_ptr<SharedState> state_;
 };
 
-} // namespace minishield
+} // namespace aegiron

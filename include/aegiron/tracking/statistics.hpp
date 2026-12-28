@@ -1,11 +1,11 @@
 #pragma once
 
-#include "minishield/core/types.hpp"
+#include "aegiron/core/types.hpp"
 
 #include <atomic>
 #include <cstdint>
 
-namespace minishield {
+namespace aegiron {
 
 class Statistics {
 public:
@@ -41,4 +41,4 @@ private:
     std::atomic<std::uint64_t> evicted_{0};
 };
 
-} // namespace minishield
+} // namespace aegiron

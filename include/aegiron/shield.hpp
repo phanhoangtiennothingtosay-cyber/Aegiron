@@ -1,10 +1,10 @@
 #pragma once
 
-#include "minishield/core/config.hpp"
-#include "minishield/core/types.hpp"
-#include "minishield/logging/event_logger.hpp"
-#include "minishield/protection/rate_limiter.hpp"
-#include "minishield/protection/request_guard.hpp"
+#include "aegiron/core/config.hpp"
+#include "aegiron/core/types.hpp"
+#include "aegiron/logging/event_logger.hpp"
+#include "aegiron/protection/rate_limiter.hpp"
+#include "aegiron/protection/request_guard.hpp"
 
 #include <atomic>
 #include <cstddef>
@@ -15,7 +15,7 @@
 #include <string_view>
 #include <utility>
 
-namespace minishield {
+namespace aegiron {
 
 class Shield {
 public:
@@ -73,7 +73,7 @@ public:
         ensure_configurable();
         const auto effective_window = window_seconds ? window_seconds : 1;
         if (effective_window > hard_max_suspicion_window_seconds) {
-            throw std::invalid_argument("suspicion window exceeds MiniShield hard limit");
+            throw std::invalid_argument("suspicion window exceeds Aegiron hard limit");
         }
         suspicion_count_ = rejected_count;
         suspicion_window_seconds_ = effective_window;
@@ -218,7 +218,7 @@ private:
     void ensure_configurable() const {
         if (rate_limiter_) {
             throw std::logic_error(
-                "MiniShield configuration is already finalized");
+                "Aegiron configuration is already finalized");
         }
     }
 
@@ -234,6 +234,4 @@ private:
     bool allow_runtime_disable_ = false;
 };
 
-} // namespace minishield
-
-namespace ms = minishield;
+} // namespace aegiron
