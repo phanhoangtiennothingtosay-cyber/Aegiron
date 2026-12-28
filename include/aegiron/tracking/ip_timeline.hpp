@@ -5,12 +5,12 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <iterator>
 #include <list>
 #include <stdexcept>
-#include <iterator>
 #include <string>
-#include <utility>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace aegiron {
@@ -31,10 +31,12 @@ public:
                         std::uint64_t suspicion_window_seconds = 5)
         : max_clients_(max_clients),
           suspicion_count_(suspicion_count),
-          suspicion_window_(suspicion_window_seconds ? suspicion_window_seconds : 1) {
+          suspicion_window_(suspicion_window_seconds
+              ? suspicion_window_seconds : 1) {
         if (max_clients_ == 0 || max_clients_ > hard_max_tracked_clients ||
             suspicion_window_ > hard_max_suspicion_window_seconds) {
-            throw std::invalid_argument("Aegiron timeline configuration exceeds hard limits");
+            throw std::invalid_argument(
+                "Aegiron timeline configuration exceeds hard limits");
         }
     }
 
@@ -63,24 +65,29 @@ public:
         }
 
         Entry& entry = it->second;
-        // The timeline is monotonic even when a caller supplies a wall-clock
-        // timestamp that moves backwards. This also bounds rejection buckets
-        // to at most one entry per second in the fixed suspicion window.
+        // Keep each client's timeline monotonic if supplied timestamps regress.
         if (entry.has_last_second && second < entry.last_second) {
             second = entry.last_second;
         }
         entry.last_second = second;
         entry.has_last_second = true;
-        if (entry.current.second != second) {
+
+        // requests == 0 is also the uninitialized marker. Comparing only the
+        // default second (0) loses the client key for a valid Unix epoch event.
+        if (entry.current.requests == 0 || entry.current.second != second) {
             entry.current = IpSecondSnapshot{};
             entry.current.client_key = key;
             entry.current.second = second;
         }
 
         ++entry.current.requests;
-        if (invalid) ++entry.current.invalid;
-        else if (accepted) ++entry.current.accepted;
-        else ++entry.current.rejected;
+        if (invalid) {
+            ++entry.current.invalid;
+        } else if (accepted) {
+            ++entry.current.accepted;
+        } else {
+            ++entry.current.rejected;
+        }
 
         while (!entry.rejections.empty() &&
                second >= entry.rejections.front().first &&
@@ -92,7 +99,8 @@ public:
         }
 
         if (!accepted && !invalid) {
-            if (!entry.rejections.empty() && entry.rejections.back().first == second) {
+            if (!entry.rejections.empty() &&
+                entry.rejections.back().first == second) {
                 ++entry.rejections.back().second;
             } else {
                 entry.rejections.emplace_back(second, 1U);
@@ -111,7 +119,8 @@ public:
         std::vector<IpSecondSnapshot> result;
         for (auto& pair : entries_) {
             Entry& entry = pair.second;
-            if (entry.current.requests && entry.current.second < current_second) {
+            if (entry.current.requests &&
+                entry.current.second < current_second) {
                 result.push_back(entry.current);
                 entry.current = IpSecondSnapshot{};
             }

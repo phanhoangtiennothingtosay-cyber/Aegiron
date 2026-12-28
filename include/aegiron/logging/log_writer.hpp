@@ -1,13 +1,12 @@
 #pragma once
 
 #include "aegiron/core/types.hpp"
+#include "aegiron/logging/detail/secure_file.hpp"
 
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
 #include <filesystem>
-#include <fstream>
-#include <limits>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -19,7 +18,8 @@
 namespace aegiron {
 
 // Synchronous writer. Same normalized paths share a process-local lock.
-// Independent processes and distinct symlink/hard-link aliases are not coordinated.
+// The log directory must not be writable by untrusted local users. Independent
+// processes are not coordinated for rotation.
 class LogWriter {
 private:
     struct PathState {
@@ -65,19 +65,32 @@ private:
         if (registry.states.size() > 128) {
             for (auto current = registry.states.begin();
                  current != registry.states.end();) {
-                if (current->second.expired()) current = registry.states.erase(current);
-                else ++current;
+                if (current->second.expired()) {
+                    current = registry.states.erase(current);
+                } else {
+                    ++current;
+                }
             }
         }
         return created;
     }
 
     static std::string normalize_path(std::string path) {
-        if (path.empty()) return {};
+        if (path.empty() || path.find('\0') != std::string::npos) return {};
+
         std::error_code ec;
         const auto absolute = std::filesystem::absolute(path, ec);
-        if (!ec) return absolute.lexically_normal().string();
-        return std::filesystem::path(path).lexically_normal().string();
+        if (ec || absolute.filename().empty()) return {};
+
+        // Resolve trusted parent-directory aliases (for example macOS /var ->
+        // /private/var) once, then open that physical directory path without
+        // following symlinks in secure_append_log_line(). Keep the final
+        // filename unresolved so a symlink at the log entry itself is rejected.
+        const auto physical_parent =
+            std::filesystem::weakly_canonical(absolute.parent_path(), ec);
+        if (ec || physical_parent.empty()) return {};
+
+        return (physical_parent / absolute.filename()).lexically_normal().string();
     }
 
 public:
@@ -98,74 +111,37 @@ public:
             return false;
         }
 
-        // Serialize size inspection, rotation, append, and flush across all
-        // writers that resolve to the same normalized path.
+        // A writer emits exactly one physical record per call. Tabs remain
+        // available as field separators; other control bytes are rejected.
+        for (const unsigned char ch : line) {
+            if ((ch < 0x20U && ch != '\t') || ch == 0x7FU) {
+                record_write_failure();
+                return false;
+            }
+        }
+
         std::lock_guard<std::mutex> lock(path_state_->mutex);
         const std::size_t effective_max_bytes = path_state_->max_bytes;
-
-        if (line.size() >= effective_max_bytes ||
-            line.size() > static_cast<std::size_t>(
-                std::numeric_limits<std::streamsize>::max())) {
-            record_write_failure();
-            return false;
-        }
-        const std::size_t needed = line.size() + 1U;
-
-        std::error_code ec;
-        const auto active_link_status = std::filesystem::symlink_status(path_, ec);
-        if (ec && ec != std::errc::no_such_file_or_directory) {
-            record_write_failure();
-            return false;
-        }
-        if (!ec && std::filesystem::is_symlink(active_link_status)) {
-            // Never follow a direct symlink at the active log path.
-            record_write_failure();
-            return false;
-        }
-        ec.clear();
-        const bool active_exists = std::filesystem::exists(path_, ec);
-        if (ec) {
+        if (line.size() >= effective_max_bytes) {
             record_write_failure();
             return false;
         }
 
-        std::uintmax_t current_size = 0;
-        if (active_exists) {
-            current_size = std::filesystem::file_size(path_, ec);
-            if (ec) {
+        bool rotation_failed = false;
+        try {
+            if (!logging::detail::secure_append_log_line(
+                    std::filesystem::path(path_),
+                    line, effective_max_bytes, rotation_failed)) {
+                if (rotation_failed) {
+                    rotation_failures_.fetch_add(1, std::memory_order_relaxed);
+                }
                 record_write_failure();
                 return false;
             }
-        }
-
-        if (current_size > effective_max_bytes ||
-            static_cast<std::uintmax_t>(needed) >
-                static_cast<std::uintmax_t>(effective_max_bytes) - current_size) {
-            if (!rotate_locked(active_exists)) {
+        } catch (...) {
+            if (rotation_failed) {
                 rotation_failures_.fetch_add(1, std::memory_order_relaxed);
-                record_write_failure();
-                return false;
             }
-        }
-
-        std::ofstream out(path_, std::ios::binary | std::ios::app);
-        if (!out) {
-            record_write_failure();
-            return false;
-        }
-
-        out.write(line.data(), static_cast<std::streamsize>(line.size()));
-        out.put('\n');
-        out.flush();
-        if (!out) {
-            record_write_failure();
-            return false;
-        }
-
-        // Check close as well: some filesystems report delayed write errors
-        // only when the stream is closed.
-        out.close();
-        if (out.fail()) {
             record_write_failure();
             return false;
         }
@@ -183,19 +159,6 @@ public:
     }
 
 private:
-    bool rotate_locked(bool active_exists) {
-        std::error_code ec;
-        const std::filesystem::path backup(path_ + ".1");
-        std::filesystem::remove(backup, ec);
-        if (ec) return false;
-
-        if (active_exists) {
-            std::filesystem::rename(path_, backup, ec);
-            if (ec) return false;
-        }
-        return true;
-    }
-
     void record_write_failure() noexcept {
         write_failures_.fetch_add(1, std::memory_order_relaxed);
     }
