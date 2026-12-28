@@ -22,8 +22,12 @@ public:
     Shield() = default;
 
     // Stop and join all threads using this object before destruction.
-    ~Shield() {
-        if (logger_) logger_->flush();
+    ~Shield() noexcept {
+        try {
+            if (logger_) logger_->flush();
+        } catch (...) {
+            // Destruction must not terminate the host during best-effort flush.
+        }
     }
 
     Shield(const Shield&) = delete;

@@ -9,6 +9,10 @@
 #include <string_view>
 
 #if defined(_WIN32)
+// Keep Windows headers from exporting temporary configuration macros into
+// the including application's translation unit.
+#  pragma push_macro("WIN32_LEAN_AND_MEAN")
+#  pragma push_macro("NOMINMAX")
 #  ifndef WIN32_LEAN_AND_MEAN
 #    define WIN32_LEAN_AND_MEAN
 #  endif
@@ -16,6 +20,8 @@
 #    define NOMINMAX
 #  endif
 #  include <windows.h>
+#  pragma pop_macro("NOMINMAX")
+#  pragma pop_macro("WIN32_LEAN_AND_MEAN")
 #else
 #  include <cerrno>
 #  include <fcntl.h>
@@ -36,6 +42,9 @@ inline bool secure_append_log_line(
     bool& rotation_failed) {
     rotation_failed = false;
 #if defined(_WIN32)
+    // FILE_FLAG_OPEN_REPARSE_POINT protects the final path component. Keep
+    // every parent directory application-owned and free of junctions/reparse
+    // points; this helper does not claim to secure an attacker-writable tree.
     const auto open_file = [&path](DWORD disposition) -> HANDLE {
         return ::CreateFileW(
             path.c_str(),
