@@ -1,4 +1,4 @@
-#include <minishield/minishield.hpp>
+#include <aegiron/aegiron.hpp>
 
 #include <atomic>
 #include <cstdlib>
@@ -39,7 +39,7 @@ static std::uint64_t count_occurrences(const std::string& text, const std::strin
 }
 
 int main() {
-    using namespace minishield;
+    using namespace aegiron;
 
     RateLimitConfig rate_config;
     rate_config.capacity = 3.0;
@@ -160,7 +160,7 @@ int main() {
     CHECK(concurrent_limiter.statistics().accepted == 400);
 
     // Hybrid logging: event records, per-second IP summary and suspicion marker.
-    const std::string log_path = "minishield-test.log";
+    const std::string log_path = "aegiron-test.log";
     std::filesystem::remove(log_path);
     Shield logged;
     logged.rate_limit(1.0, 0.001)
@@ -190,7 +190,7 @@ int main() {
 
 
     // Invalid client keys must be logged as INVALID_REQUEST, not RATE_LIMITED.
-    const std::string invalid_log_path = "minishield-invalid-test.log";
+    const std::string invalid_log_path = "aegiron-invalid-test.log";
     std::filesystem::remove(invalid_log_path);
     {
         Shield invalid_logged;
@@ -207,7 +207,7 @@ int main() {
     std::filesystem::remove(invalid_log_path);
 
     // Control bytes in untrusted client keys are rendered as printable escapes.
-    const std::string escaped_log_path = "minishield-escaped-key-test.log";
+    const std::string escaped_log_path = "aegiron-escaped-key-test.log";
     std::filesystem::remove(escaped_log_path);
     {
         Shield escaped;
@@ -223,7 +223,7 @@ int main() {
 
     // A full client table records a global capacity event without creating
     // per-key timeline entries for unbounded unknown-key churn.
-    const std::string capacity_log_path = "minishield-capacity-test.log";
+    const std::string capacity_log_path = "aegiron-capacity-test.log";
     std::filesystem::remove(capacity_log_path);
     {
         Shield capacity_guard;
@@ -241,8 +241,8 @@ int main() {
     std::filesystem::remove(capacity_log_path);
 
     // Direct active-log symlinks are rejected rather than followed.
-    const std::string symlink_target = "minishield-symlink-target.log";
-    const std::string symlink_path = "minishield-symlink-log.log";
+    const std::string symlink_target = "aegiron-symlink-target.log";
+    const std::string symlink_path = "aegiron-symlink-log.log";
     std::filesystem::remove(symlink_target);
     std::filesystem::remove(symlink_path);
     {
@@ -260,7 +260,7 @@ int main() {
     std::filesystem::remove(symlink_target);
 
     // Concurrent request logging and flush_logs() must preserve events and timeline totals.
-    const std::string concurrent_log_path = "minishield-concurrent-test.log";
+    const std::string concurrent_log_path = "aegiron-concurrent-test.log";
     std::filesystem::remove(concurrent_log_path);
     {
         Shield concurrent_logged;
@@ -314,7 +314,7 @@ int main() {
     std::filesystem::remove(concurrent_log_path);
 
     // Different Shield instances targeting the same path share one path mutex.
-    const std::string shared_log_path = "minishield-shared-path-test.log";
+    const std::string shared_log_path = "aegiron-shared-path-test.log";
     std::filesystem::remove(shared_log_path);
     {
         Shield first;
@@ -342,7 +342,7 @@ int main() {
     std::filesystem::remove(shared_log_path);
 
     // Independent LogWriter instances on one path serialize append and rotation.
-    const std::string rotating_path = "minishield-rotation-test.log";
+    const std::string rotating_path = "aegiron-rotation-test.log";
     std::filesystem::remove(rotating_path);
     std::filesystem::remove(rotating_path + ".1");
     {
@@ -368,7 +368,7 @@ int main() {
     std::filesystem::remove(rotating_path + ".1");
 
     // Writers sharing a path must use the strictest configured size cap.
-    const std::string mixed_limit_path = "minishield-mixed-limit-test.log";
+    const std::string mixed_limit_path = "aegiron-mixed-limit-test.log";
     std::filesystem::remove(mixed_limit_path);
     std::filesystem::remove(mixed_limit_path + ".1");
     {
@@ -391,7 +391,7 @@ int main() {
     std::filesystem::remove(mixed_limit_path + ".1");
 
     // Rotation errors must be visible and must not append past the size cap.
-    const std::string failed_rotation_path = "minishield-failed-rotation.log";
+    const std::string failed_rotation_path = "aegiron-failed-rotation.log";
     std::filesystem::remove_all(failed_rotation_path);
     std::filesystem::remove_all(failed_rotation_path + ".1");
     {
@@ -414,8 +414,8 @@ int main() {
     std::filesystem::remove_all(failed_rotation_path + ".1");
 
     // Missing parent directories are exposed as write failures.
-    const std::string missing_dir_log = "minishield-missing-parent/log.txt";
-    std::filesystem::remove_all("minishield-missing-parent");
+    const std::string missing_dir_log = "aegiron-missing-parent/log.txt";
+    std::filesystem::remove_all("aegiron-missing-parent");
     {
         LogWriter writer(missing_dir_log);
         CHECK(!writer.write_line("cannot-open"));
@@ -423,6 +423,6 @@ int main() {
         CHECK(writer.status().lines_written == 0);
     }
 
-    std::cout << "MiniShield v0.2.1: all tests passed\n";
+    std::cout << "Aegiron v0.2.1: all tests passed\n";
     return 0;
 }

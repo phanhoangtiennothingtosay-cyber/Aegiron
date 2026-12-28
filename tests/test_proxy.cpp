@@ -1,11 +1,11 @@
-#include <minishield/waf.hpp>
+#include <aegiron/waf.hpp>
 #include <array>
 #include <iostream>
 #include <string>
 namespace {
 int failures=0;
 #define CHECK(x) do{if(!(x)){std::cerr<<"FAIL "<<__LINE__<<": "#x"\n";++failures;}}while(false)
-using namespace minishield::waf::proxy;
+using namespace aegiron::waf::proxy;
 void ip_tests(){
     IpAddress ip;
     CHECK(IpAddress::parse("192.0.2.10",ip));CHECK(ip.to_string()=="192.0.2.10");
@@ -48,7 +48,7 @@ void proxy_tests(){
     result=strict.resolve("10.0.0.1",std::string(2049,'1'),1);CHECK(!result&&result.error==ProxyError::ForwardedHeaderTooLarge);
 }
 void framing_tests(){
-    using namespace minishield::waf;
+    using namespace aegiron::waf;
     BuiltinWafEngine engine;CHECK(engine.initialize());
     RequestView r;r.version=HttpVersion::Http11;r.method="POST";r.scheme="https";r.authority="example.test";r.target="/";r.parser_validated=true;
     const std::array<HeaderView,1> badhost{{{"host","evil.test"}}};r.headers=badhost;
@@ -79,4 +79,4 @@ void framing_tests(){
     engine.shutdown();
 }
 }
-int main(){ip_tests();proxy_tests();framing_tests();if(failures)return 1;std::cout<<"MiniShield proxy/WAF security tests passed\n";return 0;}
+int main(){ip_tests();proxy_tests();framing_tests();if(failures)return 1;std::cout<<"Aegiron proxy/WAF security tests passed\n";return 0;}

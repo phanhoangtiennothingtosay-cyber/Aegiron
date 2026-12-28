@@ -1,10 +1,10 @@
 #pragma once
-#include "minishield/waf/proxy/ip_address.hpp"
+#include "aegiron/waf/proxy/ip_address.hpp"
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
-namespace minishield::waf::proxy {
+namespace aegiron::waf::proxy {
 inline constexpr std::size_t hard_max_trusted_proxy_networks=64;
 inline constexpr std::size_t hard_max_forwarded_hops=16;
 inline constexpr std::size_t hard_max_forwarded_header_bytes=2048;
@@ -87,4 +87,4 @@ private:
     ForwardedHeaderMode mode_=ForwardedHeaderMode::Disabled;
     bool sealed_=false;
 };
-} // namespace minishield::waf::proxy
+} // namespace aegiron::waf::proxy

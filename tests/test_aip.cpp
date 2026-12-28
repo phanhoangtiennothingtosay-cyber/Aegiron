@@ -1,4 +1,4 @@
-#include <minishield/aip.hpp>
+#include <aegiron/aip.hpp>
 
 #include <cstdlib>
 #include <functional>
@@ -19,7 +19,7 @@ void check(bool condition, const char* expression, int line) {
 
 #define CHECK(condition) check((condition), #condition, __LINE__)
 
-class TestAccessController final : public ms::AIPAccessController {
+class TestAccessController final : public aegiron::AIPAccessController {
 public:
     explicit TestAccessController(bool allow, bool provide_receipt = true)
         : allow_(allow), provide_receipt_(provide_receipt) {}
@@ -30,16 +30,16 @@ public:
         return allow_ && !session_id.empty();
     }
 
-    std::optional<ms::AIPEnforcementReceipt>
+    std::optional<aegiron::AIPEnforcementReceipt>
     enforcement_receipt(std::string_view session_id) const override {
         if (!provide_receipt_) return std::nullopt;
-        return ms::AIPEnforcementReceipt{
+        return aegiron::AIPEnforcementReceipt{
             std::string(session_id), 7, {"tool-broker", "network-gateway"}};
     }
 
     bool enforcement_is_active(
         std::string_view session_id,
-        const ms::AIPEnforcementReceipt& receipt) const noexcept override {
+        const aegiron::AIPEnforcementReceipt& receipt) const noexcept override {
         return allow_ && receipt.session_id == session_id &&
                receipt.policy_generation == 7;
     }
@@ -67,12 +67,12 @@ public:
 
 int main() {
     // One-object, one-call usage prepares a local sandbox, not an external route.
-    ms::AIP local;
+    aegiron::AIP local;
     const auto local_result = local.activate();
     CHECK(static_cast<bool>(local_result));
-    CHECK(local_result.status == ms::AIPStatus::Prepared);
+    CHECK(local_result.status == aegiron::AIPStatus::Prepared);
     CHECK(!local_result.enforced());
-    CHECK(local.status() == ms::AIPStatus::Prepared);
+    CHECK(local.status() == aegiron::AIPStatus::Prepared);
 
     const auto system_info = local.read_decoy_resource("/environment/system.json");
     CHECK(system_info.has_value());
@@ -84,7 +84,7 @@ int main() {
     CHECK(!local.record_interaction("/unknown.json", "READ"));
     CHECK(!local.record_interaction("/database/customers.json", ""));
 
-    ms::AIPFinding finding;
+    aegiron::AIPFinding finding;
     finding.id = "MS-AIP-001";
     finding.asset = "sandbox://service-a";
     finding.category = "INPUT_VALIDATION";
@@ -92,9 +92,9 @@ int main() {
     finding.confidence = "HIGH";
     finding.summary = "Synthetic test finding";
     finding.evidence = "Observed a bounded simulated response";
-    finding.status = ms::FindingStatus::New;
-    CHECK(local.add_finding(finding) == ms::FindingAddResult::Added);
-    CHECK(local.add_finding(finding) == ms::FindingAddResult::Duplicate);
+    finding.status = aegiron::FindingStatus::New;
+    CHECK(local.add_finding(finding) == aegiron::FindingAddResult::Added);
+    CHECK(local.add_finding(finding) == aegiron::FindingAddResult::Duplicate);
 
     const std::string findings = local.findings_jsonl();
     CHECK(findings.find("\"event\":\"SECURITY_FINDING\"") != std::string::npos);
@@ -117,14 +117,14 @@ int main() {
     CHECK(local.redirect_to_decoy_prompt().find("REDIRECT_TO_DECOY") != std::string_view::npos);
 
     CHECK(static_cast<bool>(local.deactivate()));
-    CHECK(local.status() == ms::AIPStatus::Stopped);
+    CHECK(local.status() == aegiron::AIPStatus::Stopped);
     CHECK(!local.read_decoy_resource("/environment/system.json").has_value());
-    CHECK(local.activate().error == ms::AIPError::AlreadyStopped);
+    CHECK(local.activate().error == aegiron::AIPError::AlreadyStopped);
 
     // A successful host adapter is the only path to ENFORCED.
     TestAccessController good_gate(true);
     {
-        ms::AIP guarded(good_gate);
+        aegiron::AIP guarded(good_gate);
         const auto result = guarded.activate();
         CHECK(static_cast<bool>(result));
         CHECK(result.enforced());
@@ -140,26 +140,26 @@ int main() {
 
     // Host callbacks can inspect AIP state and lifecycle re-entry fails fast.
     TestAccessController reentrant_gate(true);
-    ms::AIP reentrant(reentrant_gate);
-    ms::AIPError nested_lifecycle_error = ms::AIPError::None;
+    aegiron::AIP reentrant(reentrant_gate);
+    aegiron::AIPError nested_lifecycle_error = aegiron::AIPError::None;
     reentrant_gate.on_enforce = [&] {
-        CHECK(reentrant.status() == ms::AIPStatus::Enforcing);
+        CHECK(reentrant.status() == aegiron::AIPStatus::Enforcing);
         nested_lifecycle_error = reentrant.deactivate().error;
     };
     CHECK(static_cast<bool>(reentrant.activate()));
-    CHECK(nested_lifecycle_error == ms::AIPError::OperationInProgress);
+    CHECK(nested_lifecycle_error == aegiron::AIPError::OperationInProgress);
     CHECK(static_cast<bool>(reentrant.deactivate()));
 
     // Shared ownership keeps the controller alive through AIP teardown.
     auto shared_gate = std::make_shared<TestAccessController>(true);
-    ms::AIP owned_controller(shared_gate);
+    aegiron::AIP owned_controller(shared_gate);
     shared_gate.reset();
     CHECK(owned_controller.activate().enforced());
     CHECK(static_cast<bool>(owned_controller.deactivate()));
 
     bool null_controller_rejected = false;
     try {
-        ms::AIP invalid_controller(std::shared_ptr<ms::AIPAccessController>{});
+        aegiron::AIP invalid_controller(std::shared_ptr<aegiron::AIPAccessController>{});
     } catch (const std::invalid_argument&) {
         null_controller_rejected = true;
     }
@@ -167,28 +167,28 @@ int main() {
 
     // A rejected adapter fails closed and cannot claim enforcement.
     TestAccessController bad_gate(false);
-    ms::AIP rejected(bad_gate);
+    aegiron::AIP rejected(bad_gate);
     const auto rejected_result = rejected.activate();
     CHECK(!static_cast<bool>(rejected_result));
-    CHECK(rejected_result.error == ms::AIPError::AccessGateRejected);
-    CHECK(rejected.status() == ms::AIPStatus::Failed);
+    CHECK(rejected_result.error == aegiron::AIPError::AccessGateRejected);
+    CHECK(rejected.status() == aegiron::AIPStatus::Failed);
     CHECK(bad_gate.blocked);
     CHECK(bad_gate.block_calls == 1);
 
     // A receipt that the controller cannot re-confirm is not enforcement.
-    class StaleReceiptController final : public ms::AIPAccessController {
+    class StaleReceiptController final : public aegiron::AIPAccessController {
     public:
         bool enforce_decoy_only(std::string_view session_id) noexcept override {
             return !session_id.empty();
         }
-        std::optional<ms::AIPEnforcementReceipt>
+        std::optional<aegiron::AIPEnforcementReceipt>
         enforcement_receipt(std::string_view session_id) const override {
-            return ms::AIPEnforcementReceipt{
+            return aegiron::AIPEnforcementReceipt{
                 std::string(session_id), 9, {"tool-broker"}};
         }
         bool enforcement_is_active(
             std::string_view,
-            const ms::AIPEnforcementReceipt&) const noexcept override {
+            const aegiron::AIPEnforcementReceipt&) const noexcept override {
             return false;
         }
         void block_session(std::string_view session_id) noexcept override {
@@ -200,24 +200,24 @@ int main() {
         }
         bool blocked = false;
     } stale_gate;
-    ms::AIP stale_aip(stale_gate);
-    CHECK(stale_aip.activate().error == ms::AIPError::EnforcementReceiptInvalid);
+    aegiron::AIP stale_aip(stale_gate);
+    CHECK(stale_aip.activate().error == aegiron::AIPError::EnforcementReceiptInvalid);
     CHECK(stale_gate.blocked);
 
     // A receipt cannot be replayed across AIP sessions.
-    class CrossSessionController final : public ms::AIPAccessController {
+    class CrossSessionController final : public aegiron::AIPAccessController {
     public:
         bool enforce_decoy_only(std::string_view session_id) noexcept override {
             return !session_id.empty();
         }
-        std::optional<ms::AIPEnforcementReceipt>
+        std::optional<aegiron::AIPEnforcementReceipt>
         enforcement_receipt(std::string_view) const override {
-            return ms::AIPEnforcementReceipt{
+            return aegiron::AIPEnforcementReceipt{
                 "another-session", 11, {"tool-broker"}};
         }
         bool enforcement_is_active(
             std::string_view,
-            const ms::AIPEnforcementReceipt&) const noexcept override {
+            const aegiron::AIPEnforcementReceipt&) const noexcept override {
             return true;
         }
         void block_session(std::string_view session_id) noexcept override {
@@ -229,42 +229,42 @@ int main() {
         }
         bool blocked = false;
     } cross_session_gate;
-    ms::AIP cross_session_aip(cross_session_gate);
+    aegiron::AIP cross_session_aip(cross_session_gate);
     CHECK(cross_session_aip.activate().error ==
-          ms::AIPError::EnforcementReceiptInvalid);
+          aegiron::AIPError::EnforcementReceiptInvalid);
     CHECK(cross_session_gate.blocked);
 
     // A positive legacy bool without a scoped receipt cannot claim enforcement.
     TestAccessController no_receipt_gate(true, false);
-    ms::AIP no_receipt(no_receipt_gate);
+    aegiron::AIP no_receipt(no_receipt_gate);
     const auto no_receipt_result = no_receipt.activate();
     CHECK(!static_cast<bool>(no_receipt_result));
-    CHECK(no_receipt_result.error == ms::AIPError::EnforcementReceiptInvalid);
-    CHECK(no_receipt.status() == ms::AIPStatus::Failed);
+    CHECK(no_receipt_result.error == aegiron::AIPError::EnforcementReceiptInvalid);
+    CHECK(no_receipt.status() == aegiron::AIPStatus::Failed);
     CHECK(no_receipt_gate.blocked);
 
     // A block operation without host confirmation remains visibly unconfirmed.
     TestAccessController unconfirmed_block_gate(false);
     unconfirmed_block_gate.confirm_block_ = false;
-    ms::AIP unconfirmed_block(unconfirmed_block_gate);
-    CHECK(unconfirmed_block.activate().error == ms::AIPError::BlockUnconfirmed);
-    CHECK(unconfirmed_block.status() == ms::AIPStatus::Failed);
+    aegiron::AIP unconfirmed_block(unconfirmed_block_gate);
+    CHECK(unconfirmed_block.activate().error == aegiron::AIPError::BlockUnconfirmed);
+    CHECK(unconfirmed_block.status() == aegiron::AIPStatus::Failed);
 
     // Hard caps prevent accidental unbounded resource configurations.
-    ms::AIPConfig invalid_config;
-    invalid_config.max_events = ms::detail::aip_hard_max_events + 1;
+    aegiron::AIPConfig invalid_config;
+    invalid_config.max_events = aegiron::detail::aip_hard_max_events + 1;
     TestAccessController invalid_gate(true);
-    ms::AIP invalid(invalid_gate, invalid_config);
+    aegiron::AIP invalid(invalid_gate, invalid_config);
     const auto invalid_result = invalid.activate();
-    CHECK(invalid_result.error == ms::AIPError::InvalidConfiguration);
-    CHECK(invalid.status() == ms::AIPStatus::Failed);
+    CHECK(invalid_result.error == aegiron::AIPError::InvalidConfiguration);
+    CHECK(invalid.status() == aegiron::AIPStatus::Failed);
     CHECK(invalid_gate.blocked);
 
     // Event limits and audit byte limits remain bounded.
-    ms::AIPConfig bounded_config;
+    aegiron::AIPConfig bounded_config;
     bounded_config.max_events = 1;
     bounded_config.max_audit_bytes = 512;
-    ms::AIP bounded(bounded_config);
+    aegiron::AIP bounded(bounded_config);
     CHECK(static_cast<bool>(bounded.activate()));
     CHECK(bounded.record_interaction("/environment/system.json", "READ"));
     CHECK(!bounded.record_interaction("/environment/system.json", "READ_AGAIN"));
@@ -272,31 +272,31 @@ int main() {
     CHECK(bounded.audit_status().events_dropped == 1);
 
     // Finding capacity is bounded and rejected additions are observable.
-    ms::AIPConfig one_finding_config;
+    aegiron::AIPConfig one_finding_config;
     one_finding_config.max_findings = 1;
-    ms::AIP one_finding(one_finding_config);
+    aegiron::AIP one_finding(one_finding_config);
     CHECK(static_cast<bool>(one_finding.activate()));
-    CHECK(one_finding.add_finding(finding) == ms::FindingAddResult::Added);
+    CHECK(one_finding.add_finding(finding) == aegiron::FindingAddResult::Added);
     auto extra_finding = finding;
     extra_finding.id = "MS-AIP-002";
-    CHECK(one_finding.add_finding(extra_finding) == ms::FindingAddResult::Rejected);
+    CHECK(one_finding.add_finding(extra_finding) == aegiron::FindingAddResult::Rejected);
     CHECK(one_finding.audit_status().findings_dropped == 1);
 
     // The configured per-field bound also applies to session identifiers.
-    ms::AIPConfig invalid_session_config;
+    aegiron::AIPConfig invalid_session_config;
     invalid_session_config.session_id = std::string(33, 's');
     invalid_session_config.max_field_bytes = 32;
-    ms::AIP invalid_session(invalid_session_config);
-    CHECK(invalid_session.activate().error == ms::AIPError::InvalidConfiguration);
+    aegiron::AIP invalid_session(invalid_session_config);
+    CHECK(invalid_session.activate().error == aegiron::AIPError::InvalidConfiguration);
 
     // Invalid UTF-8 is rejected so exported JSONL remains valid JSON text.
-    ms::AIPConfig invalid_utf8_session_config;
+    aegiron::AIPConfig invalid_utf8_session_config;
     invalid_utf8_session_config.session_id = std::string("\xC0\xAF", 2);
-    ms::AIP invalid_utf8_session(invalid_utf8_session_config);
+    aegiron::AIP invalid_utf8_session(invalid_utf8_session_config);
     CHECK(invalid_utf8_session.activate().error ==
-          ms::AIPError::InvalidConfiguration);
+          aegiron::AIPError::InvalidConfiguration);
 
-    ms::AIP utf8_guard;
+    aegiron::AIP utf8_guard;
     CHECK(static_cast<bool>(utf8_guard.activate()));
     CHECK(!utf8_guard.record_interaction(
         "/environment/system.json", std::string("\xFF", 1)));
@@ -304,13 +304,13 @@ int main() {
     invalid_utf8_finding.id = "MS-AIP-UTF8";
     invalid_utf8_finding.evidence = std::string("\xC3", 1);
     CHECK(utf8_guard.add_finding(invalid_utf8_finding) ==
-          ms::FindingAddResult::Rejected);
+          aegiron::FindingAddResult::Rejected);
 
     // Concurrent host-observed interactions remain bounded and race-free.
-    ms::AIPConfig concurrent_config;
+    aegiron::AIPConfig concurrent_config;
     concurrent_config.max_events = 256;
     concurrent_config.max_audit_bytes = 64U * 1024U;
-    ms::AIP concurrent(concurrent_config);
+    aegiron::AIP concurrent(concurrent_config);
     CHECK(static_cast<bool>(concurrent.activate()));
     std::vector<std::thread> workers;
     for (int worker = 0; worker < 4; ++worker) {
@@ -327,6 +327,6 @@ int main() {
     CHECK(concurrent.audit_status().events_recorded == 80);
     CHECK(concurrent.audit_status().events_dropped == 0);
 
-    std::cout << "MiniShield AIP v0.3.0: all tests passed\n";
+    std::cout << "Aegiron AIP v0.3.0: all tests passed\n";
     return 0;
 }

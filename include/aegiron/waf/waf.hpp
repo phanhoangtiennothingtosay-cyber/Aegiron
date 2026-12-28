@@ -1,21 +1,21 @@
 #pragma once
-#include "minishield/waf/adapters/http11.hpp"
-#include "minishield/waf/adapters/http2.hpp"
-#include "minishield/waf/adapters/http3.hpp"
-#include "minishield/waf/builtin/engine.hpp"
-#include "minishield/waf/core/audit.hpp"
-#include "minishield/waf/core/engine.hpp"
-#include "minishield/waf/core/module.hpp"
-#include "minishield/waf/core/module_registry.hpp"
-#include "minishield/waf/core/policy.hpp"
-#include "minishield/waf/core/protocol_adapter.hpp"
-#include "minishield/waf/core/types.hpp"
-#include "minishield/waf/proxy.hpp"
+#include "aegiron/waf/adapters/http11.hpp"
+#include "aegiron/waf/adapters/http2.hpp"
+#include "aegiron/waf/adapters/http3.hpp"
+#include "aegiron/waf/builtin/engine.hpp"
+#include "aegiron/waf/core/audit.hpp"
+#include "aegiron/waf/core/engine.hpp"
+#include "aegiron/waf/core/module.hpp"
+#include "aegiron/waf/core/module_registry.hpp"
+#include "aegiron/waf/core/policy.hpp"
+#include "aegiron/waf/core/protocol_adapter.hpp"
+#include "aegiron/waf/core/types.hpp"
+#include "aegiron/waf/proxy.hpp"
 #include <atomic>
 #include <memory>
 #include <utility>
 
-namespace minishield::waf {
+namespace aegiron::waf {
 class WafFirewall {
 public:
     WafFirewall() : engine_(std::make_unique<BuiltinWafEngine>()) {}
@@ -142,4 +142,4 @@ private:
     mutable std::atomic<std::uint64_t> audit_failures_{0};
     std::atomic<bool> ready_{false};
 };
-} // namespace minishield::waf
+} // namespace aegiron::waf

@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
-namespace minishield::waf::proxy {
+namespace aegiron::waf::proxy {
 enum class IpFamily : std::uint8_t { V4, V6 };
 struct IpAddress {
     IpFamily family = IpFamily::V4;
@@ -86,4 +86,4 @@ struct IpCidr {
         for(std::size_t i=0;i<width;++i){const unsigned bits=rem>=8?8U:rem;const auto mask=static_cast<std::uint8_t>(bits==0?0U:(0xffU<<(8U-bits))&0xffU);if((network.bytes[i]&mask)!=(a.bytes[i]&mask))return false;rem-=bits;}return true;
     }
 };
-} // namespace minishield::waf::proxy
+} // namespace aegiron::waf::proxy

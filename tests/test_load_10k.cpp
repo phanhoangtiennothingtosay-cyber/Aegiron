@@ -1,4 +1,4 @@
-#include <minishield/minishield.hpp>
+#include <aegiron/aegiron.hpp>
 
 #include <chrono>
 #include <cstdint>
@@ -6,7 +6,7 @@
 #include <string>
 
 int main() {
-    using namespace minishield;
+    using namespace aegiron;
 
     constexpr std::uint64_t total_requests = 10'000;
     constexpr std::uint64_t valid_clients = 99;
@@ -63,7 +63,7 @@ int main() {
     const bool client_bound_holds = tracked == valid_clients &&
                                     tracked <= 128;
 
-    std::cout << "MiniShield v0.3.2 — 10,000 request simulation\n"
+    std::cout << "Aegiron v0.3.2 — 10,000 request simulation\n"
               << "submitted=" << total_requests << '\n'
               << "accepted=" << stats.accepted << '\n'
               << "rate_limited=" << stats.rejected << '\n'
