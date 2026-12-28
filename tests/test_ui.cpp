@@ -1,5 +1,5 @@
-#include <minishield/minishield.hpp>
-#include <minishield/ui.hpp>
+#include <aegiron/aegiron.hpp>
+#include <aegiron/ui.hpp>
 
 #include <atomic>
 #include <cstdlib>
@@ -24,22 +24,22 @@ void check(bool condition, const char* expression, int line) {
 
 int main() {
     // Runtime disable is denied unless explicitly configured before protect().
-    ms::Shield restricted;
+    aegiron::Shield restricted;
     CHECK(restricted.protect());
-    ms::UIBridge restricted_ui(restricted);
+    aegiron::UIBridge restricted_ui(restricted);
     auto denied_stop = restricted_ui.button("deny-stop")
-        .on_click(ms::action::disable_protection);
-    CHECK(denied_stop.click().error == ms::UIError::Unauthorized);
+        .on_click(aegiron::action::disable_protection);
+    CHECK(denied_stop.click().error == aegiron::UIError::Unauthorized);
     CHECK(restricted.protection_enabled());
 
-    ms::Shield shield;
+    aegiron::Shield shield;
     shield.allow_runtime_disable();
-    ms::UIBridge ui(shield);
+    aegiron::UIBridge ui(shield);
 
     // Built-in actions require an initialized Shield.
     auto early_action = ui.button("protect")
-        .on_click(ms::action::enable_protection);
-    CHECK(early_action.click().error == ms::UIError::NotInitialized);
+        .on_click(aegiron::action::enable_protection);
+    CHECK(early_action.click().error == aegiron::UIError::NotInitialized);
 
     // Custom callbacks work independently of built-in Shield actions.
     int custom_calls = 0;
@@ -53,9 +53,9 @@ int main() {
     CHECK(shield.protection_enabled());
 
     auto protect = ui.button("protect")
-        .on_click(ms::action::enable_protection);
+        .on_click(aegiron::action::enable_protection);
     auto stop = ui.button("stop")
-        .on_click(ms::action::disable_protection);
+        .on_click(aegiron::action::disable_protection);
 
     CHECK(static_cast<bool>(stop.click()));
     CHECK(!shield.protection_enabled());
@@ -63,7 +63,7 @@ int main() {
     CHECK(shield.protection_enabled());
 
     // Disabling protection explicitly bypasses admission checks and counters.
-    ms::RequestMetadata oversized;
+    aegiron::RequestMetadata oversized;
     oversized.payload_size = 10U * 1024U * 1024U;
     const auto before_bypass = shield.statistics();
     CHECK(static_cast<bool>(stop.click()));
@@ -79,7 +79,7 @@ int main() {
 
     int changed_to = -1;
     auto protection_toggle = ui.toggle("protection-toggle")
-        .bind(ms::property::protection_enabled)
+        .bind(aegiron::property::protection_enabled)
         .on_change([&changed_to](bool enabled) {
             changed_to = enabled ? 1 : 0;
         });
@@ -107,32 +107,32 @@ int main() {
     bool prepared = false;
     auto sequence = ui.button("sequence")
         .on_click([&prepared] { prepared = true; })
-        .then(ms::action::disable_protection);
+        .then(aegiron::action::disable_protection);
     CHECK(static_cast<bool>(sequence.click()));
     CHECK(prepared);
     CHECK(!shield.protection_enabled());
 
     auto flush = ui.button("flush")
-        .on_click(ms::action::flush_logs);
+        .on_click(aegiron::action::flush_logs);
     CHECK(static_cast<bool>(flush.click()));
 
     auto invalid = ui.button("");
-    CHECK(invalid.click().error == ms::UIError::InvalidWidgetId);
+    CHECK(invalid.click().error == aegiron::UIError::InvalidWidgetId);
     auto no_handler = ui.button("no-handler");
-    CHECK(no_handler.click().error == ms::UIError::NoHandler);
+    CHECK(no_handler.click().error == aegiron::UIError::NoHandler);
     auto unbound = ui.toggle("unbound-toggle");
-    CHECK(unbound.set(true).error == ms::UIError::UnboundProperty);
+    CHECK(unbound.set(true).error == aegiron::UIError::UnboundProperty);
 
     auto throwing = ui.button("throws").on_click([] {
         throw std::runtime_error("user callback failure");
     });
-    CHECK(throwing.click().error == ms::UIError::CallbackFailed);
+    CHECK(throwing.click().error == aegiron::UIError::CallbackFailed);
 
     auto callback_failed_after_commit = ui.toggle("toggle-callback-fails")
-        .bind(ms::property::protection_enabled)
+        .bind(aegiron::property::protection_enabled)
         .on_change([](bool) { throw std::runtime_error("post-commit callback failure"); });
     CHECK(callback_failed_after_commit.set(false).error ==
-          ms::UIError::CallbackFailedAfterCommit);
+          aegiron::UIError::CallbackFailedAfterCommit);
     CHECK(!shield.protection_enabled());
     CHECK(shield.set_protection_enabled(true));
 
@@ -154,9 +154,9 @@ int main() {
     CHECK(concurrent_calls.load(std::memory_order_relaxed) == 1000);
 
     auto unknown = ui.button("unknown-action")
-        .on_click(static_cast<ms::UIAction>(999));
-    CHECK(unknown.click().error == ms::UIError::InvalidAction);
+        .on_click(static_cast<aegiron::UIAction>(999));
+    CHECK(unknown.click().error == aegiron::UIError::InvalidAction);
 
-    std::cout << "MiniShield UI Bridge v0.3.1: all tests passed\n";
+    std::cout << "Aegiron UI Bridge v0.3.1: all tests passed\n";
     return 0;
 }

@@ -99,16 +99,16 @@ Pending, or Error into another action.
 Example:
 
 ~~~cpp
-#include <minishield/waf.hpp>
+#include <aegiron/waf.hpp>
 #include <memory>
 
 int main() {
-    minishield::Shield shield;
-    shield.log_to("logs/minishield.log");
+    aegiron::Shield shield;
+    shield.log_to("logs/aegiron.log");
     if (!shield.protect()) return 1;
 
-    minishield::waf::WafFirewall firewall;
-    auto sink = std::make_shared<minishield::waf::ShieldAuditSink>(shield);
+    aegiron::waf::WafFirewall firewall;
+    auto sink = std::make_shared<aegiron::waf::ShieldAuditSink>(shield);
     if (!firewall.set_audit_sink(sink)) return 2;
     if (!firewall.initialize()) return 3;
 
@@ -200,10 +200,10 @@ must not race with inspect().
 ## Example
 
 ~~~cpp
-#include <minishield/waf.hpp>
+#include <aegiron/waf.hpp>
 
 int main() {
-    namespace waf = minishield::waf;
+    namespace waf = aegiron::waf;
 
     waf::WafFirewall firewall;
     auto* builtin = firewall.builtin_engine();
@@ -238,8 +238,8 @@ policy, and lifecycle interfaces stabilize.
 ## Trusted proxy management
 
 ```cpp
-#include <minishield/waf.hpp>
-namespace proxy = minishield::waf::proxy;
+#include <aegiron/waf.hpp>
+namespace proxy = aegiron::waf::proxy;
 
 proxy::ProxyTrustManager trust;
 if (!trust.add_trusted_proxy("10.20.0.0/16")) return 1;

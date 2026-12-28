@@ -1,10 +1,10 @@
 # Aegiron API Reference
 
-**Version:** v0.3.2  
+**Version:** v0.4.0 (development)  
 **Language:** C++20  
 **Distribution:** Header-only, zero third-party dependencies
 
-This document describes the public API exposed by `<minishield/minishield.hpp>`, including configuration, request checks, rate limiting, statistics, and hybrid logging.
+This document describes the public API exposed by `<aegiron/aegiron.hpp>`, including configuration, request checks, rate limiting, statistics, and hybrid logging.
 
 > Aegiron provides application-level request admission controls. It is not a network server, protocol parser, WAF, or complete DDoS mitigation service. It cannot prevent an upstream link from being saturated.
 
@@ -13,15 +13,15 @@ This document describes the public API exposed by `<minishield/minishield.hpp>`,
 The recommended include is:
 
 ```cpp
-#include <minishield/minishield.hpp>
+#include <aegiron/aegiron.hpp>
 ```
 
-The canonical namespace is `minishield`. The shorter alias `ms` is also provided:
+The canonical namespace is `aegiron`. The shorter alias `ms` is also provided:
 
 ```cpp
-minishield::Shield shield;
+aegiron::Shield shield;
 // Equivalent:
-ms::Shield shield;
+aegiron::Shield shield;
 ```
 
 ## 2. Typical lifecycle
@@ -29,22 +29,22 @@ ms::Shield shield;
 Configure a `Shield` before starting request-processing threads. Call `protect()` once, then call `admit()` or `allow()` for each request.
 
 ```cpp
-#include <minishield/minishield.hpp>
+#include <aegiron/aegiron.hpp>
 
 int main() {
-    ms::Shield shield;
+    aegiron::Shield shield;
 
     shield.rate_limit(30.0, 10.0)
           .max_clients(2048)
           .max_payload(1024U * 1024U)
           .max_headers(64)
           .max_target(8192)
-          .log_to("logs/minishield.log")
+          .log_to("logs/aegiron.log")
           .suspicion_threshold(10, 5);
 
     shield.protect();
 
-    ms::RequestMetadata request{
+    aegiron::RequestMetadata request{
         .payload_size = 512,
         .header_count = 8,
         .target_length = 120
@@ -164,7 +164,7 @@ Enables hybrid logging.
 - A single log line larger than the configured limit is refused.
 
 ```cpp
-shield.log_to("logs/minishield.log", 8U * 1024U * 1024U);
+shield.log_to("logs/aegiron.log", 8U * 1024U * 1024U);
 ```
 
 When the next line would exceed the limit, the active file is rotated to `<path>.1`; the previous `.1` is removed. This is a single-backup rotation policy, not multi-generation archival.
@@ -246,7 +246,7 @@ The first failing condition is returned in this order: payload size, header coun
 Performs metadata validation first, then rate limiting.
 
 ```cpp
-ms::RequestMetadata metadata{
+aegiron::RequestMetadata metadata{
     .payload_size = 512,
     .header_count = 8,
     .target_length = 120
@@ -286,7 +286,7 @@ Checks only the metadata limits and does not consume a rate-limit token.
 
 ```cpp
 const auto result = shield.inspect(metadata);
-if (result != ms::GuardResult::Accepted) {
+if (result != aegiron::GuardResult::Accepted) {
     reject_request();
 }
 ```
@@ -383,17 +383,17 @@ The client-key length and idle-timeout defaults belong to the lower-level `RateL
 
 ## 9. Lower-level components
 
-Most applications should use `ms::Shield`. The following types are also available through the umbrella header for advanced integrations.
+Most applications should use `aegiron::Shield`. The following types are also available through the umbrella header for advanced integrations.
 
 ### `RateLimitConfig` and `RateLimiter`
 
 ```cpp
-ms::RateLimitConfig config;
+aegiron::RateLimitConfig config;
 config.capacity = 50.0;
 config.refill_per_second = 5.0;
 config.max_clients = 1000;
 
-ms::RateLimiter limiter(config);
+aegiron::RateLimiter limiter(config);
 
 const bool accepted = limiter.allow("client-001");
 const auto stats = limiter.statistics();
@@ -416,12 +416,12 @@ Invalid or excessive rate-limit settings are rejected with `std::invalid_argumen
 ### `GuardConfig` and `RequestGuard`
 
 ```cpp
-ms::GuardConfig config;
+aegiron::GuardConfig config;
 config.max_payload_size = 1024U * 1024U;
 config.max_header_count = 64;
 config.max_target_length = 8192;
 
-ms::RequestGuard guard(config);
+aegiron::RequestGuard guard(config);
 const auto result = guard.inspect(metadata);
 ```
 
@@ -430,7 +430,7 @@ const auto result = guard.inspect(metadata);
 A low-level token bucket is available for custom admission logic:
 
 ```cpp
-ms::TokenBucket bucket(10.0, 2.0); // capacity 10, refill 2 tokens/second
+aegiron::TokenBucket bucket(10.0, 2.0); // capacity 10, refill 2 tokens/second
 if (bucket.consume(1.0)) {
     // One token was consumed.
 }
@@ -450,7 +450,7 @@ if (bucket.consume(1.0)) {
 - A limiter instance is process-local. Multiple processes or machines do not share buckets or counters.
 ## 11. Integration checklist
 
-1. Create one long-lived `ms::Shield` for the intended protection scope.
+1. Create one long-lived `aegiron::Shield` for the intended protection scope.
 2. Set limits based on the server's actual protocol and application requirements.
 3. Call `protect()` once during startup.
 4. Parse requests with independent parser limits and timeouts.
@@ -468,23 +468,23 @@ cmake --build build --parallel 1
 ctest --test-dir build --output-on-failure
 ```
 
-Aegiron is header-only. The CMake target is `MiniShield::MiniShield`:
+Aegiron is header-only. The CMake target is `Aegiron::Aegiron`:
 
 ```cmake
 add_subdirectory(path/to/Aegiron)
-target_link_libraries(your_app PRIVATE MiniShield::MiniShield)
+target_link_libraries(your_app PRIVATE Aegiron::Aegiron)
 ```
 
 For a manual include-path integration, add the repository's `include/` directory and compile as C++20.
 ThreadSanitizer can be enabled for the test executable with:
 
 ```bash
-cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMINISHIELD_ENABLE_TSAN=ON
+cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DAEGIRON_ENABLE_TSAN=ON
 cmake --build build-tsan --parallel 1
 ctest --test-dir build-tsan --output-on-failure
 ```
 
-CMake first probes whether the current host can execute a small multi-threaded TSan binary. If that runtime probe fails, it warns and leaves the test targets uninstrumented so ordinary behavioral tests can still run. A passing CTest run in this fallback mode is **not** a race-detection result; use the Linux CI job for full TSan validation. Use a fresh build directory or clear `MINISHIELD_TSAN_RUNTIME_WORKS` in the CMake cache to retry after changing the toolchain.
+CMake first probes whether the current host can execute a small multi-threaded TSan binary. If that runtime probe fails, it warns and leaves the test targets uninstrumented so ordinary behavioral tests can still run. A passing CTest run in this fallback mode is **not** a race-detection result; use the Linux CI job for full TSan validation. Use a fresh build directory or clear `AEGIRON_TSAN_RUNTIME_WORKS` in the CMake cache to retry after changing the toolchain.
 
 ## 13. Scope and limitations
 
@@ -503,9 +503,9 @@ Deploy it alongside parser-level limits, connection caps, timeouts, reverse-prox
 AIP is an optional in-memory synthetic decoy and host-integration contract:
 
 ```cpp
-#include <minishield/aip.hpp>
+#include <aegiron/aip.hpp>
 
-ms::AIP aip;
+aegiron::AIP aip;
 const auto result = aip.activate();
 if (!result) {
     // Inspect result.error and result.message().
@@ -518,15 +518,15 @@ if (!result) {
 The host must enforce at its actual Gateway/tool-broker/runtime boundary. Every operation is bound to the exact AIP session ID.
 
 ```cpp
-class HostAccessController final : public ms::AIPAccessController {
+class HostAccessController final : public aegiron::AIPAccessController {
 public:
     bool enforce_decoy_only(std::string_view session_id) noexcept override {
         return gateway_.apply_decoy_only_policy(session_id);
     }
 
-    std::optional<ms::AIPEnforcementReceipt>
+    std::optional<aegiron::AIPEnforcementReceipt>
     enforcement_receipt(std::string_view session_id) const override {
-        return ms::AIPEnforcementReceipt{
+        return aegiron::AIPEnforcementReceipt{
             std::string(session_id),
             gateway_.policy_generation(session_id),
             {"tool-broker", "network-gateway"}
@@ -535,7 +535,7 @@ public:
 
     bool enforcement_is_active(
         std::string_view session_id,
-        const ms::AIPEnforcementReceipt& receipt) const noexcept override {
+        const aegiron::AIPEnforcementReceipt& receipt) const noexcept override {
         return gateway_.policy_generation(session_id) == receipt.policy_generation &&
                gateway_.decoy_policy_is_active(session_id);
     }
@@ -564,7 +564,7 @@ Prefer shared ownership:
 
 ```cpp
 auto controller = std::make_shared<HostAccessController>(gateway);
-ms::AIP aip(controller);
+aegiron::AIP aip(controller);
 const auto result = aip.activate();
 if (!result || !result.enforced()) {
     // Do not claim host-side isolation.
@@ -597,7 +597,7 @@ AIP serializes lifecycle transitions separately from audit/state access. Stop an
 Include the optional, framework-neutral API with:
 
 ```cpp
-#include <minishield/ui.hpp>
+#include <aegiron/ui.hpp>
 ```
 
 The host application creates widgets and connects native GUI events to the bindings. Aegiron does not create windows, own an event loop, or provide HTTP/IPC endpoints.
@@ -605,10 +605,10 @@ The host application creates widgets and connects native GUI events to the bindi
 ### Buttons: built-in actions and custom callbacks
 
 ```cpp
-ms::UIBridge ui(shield);
+aegiron::UIBridge ui(shield);
 
 auto protect = ui.button("protect")
-    .on_click(ms::action::enable_protection);
+    .on_click(aegiron::action::enable_protection);
 
 auto custom = ui.button("custom")
     .on_click([] {
@@ -617,7 +617,7 @@ auto custom = ui.button("custom")
 
 auto combined = ui.button("combined")
     .on_click([] { prepare_application(); })
-    .then(ms::action::enable_protection);
+    .then(aegiron::action::enable_protection);
 ```
 
 The GUI event handler calls `binding.click()`. Built-in actions are `enable_protection`, `disable_protection`, and `flush_logs`. `on_click()` replaces existing handlers on that binding; `then()` appends another. Callback exceptions are returned as `UIError::CallbackFailed`.
@@ -626,7 +626,7 @@ The GUI event handler calls `binding.click()`. Built-in actions are `enable_prot
 
 ```cpp
 auto protection = ui.toggle("protection")
-    .bind(ms::property::protection_enabled);
+    .bind(aegiron::property::protection_enabled);
 
 const bool current = protection.value(); // read on GUI refresh
 const auto result = protection.set(gui_checked); // write from GUI event

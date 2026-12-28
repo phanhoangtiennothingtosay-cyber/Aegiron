@@ -1,4 +1,4 @@
-#include <minishield/waf.hpp>
+#include <aegiron/waf.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -23,15 +23,15 @@ int failures = 0;
     } \
 } while (false)
 
-class ThrowingModule final : public minishield::waf::IModule {
+class ThrowingModule final : public aegiron::waf::IModule {
 public:
     explicit ThrowingModule(std::string_view id, bool required = true)
         : id_(id), required_(required) {}
     [[nodiscard]] std::string_view id() const noexcept override { return id_; }
     [[nodiscard]] bool required() const noexcept override { return required_; }
-    [[nodiscard]] minishield::waf::ModuleResult inspect(
-        const minishield::waf::RequestView&,
-        const minishield::waf::InspectionContext&) const override {
+    [[nodiscard]] aegiron::waf::ModuleResult inspect(
+        const aegiron::waf::RequestView&,
+        const aegiron::waf::InspectionContext&) const override {
         throw std::runtime_error("test module failure");
     }
 private:
@@ -39,27 +39,27 @@ private:
     bool required_;
 };
 
-class DynamicIdModule final : public minishield::waf::IModule {
+class DynamicIdModule final : public aegiron::waf::IModule {
 public:
     explicit DynamicIdModule(std::string id) : id_(std::move(id)) {}
     [[nodiscard]] std::string_view id() const noexcept override { return id_; }
-    [[nodiscard]] minishield::waf::ModuleResult inspect(
-        const minishield::waf::RequestView&,
-        const minishield::waf::InspectionContext&) const override {
+    [[nodiscard]] aegiron::waf::ModuleResult inspect(
+        const aegiron::waf::RequestView&,
+        const aegiron::waf::InspectionContext&) const override {
         return {};
     }
 private:
     std::string id_;
 };
 
-class FixedRejectModule final : public minishield::waf::IModule {
+class FixedRejectModule final : public aegiron::waf::IModule {
 public:
     explicit FixedRejectModule(std::string_view id) : id_(id) {}
     [[nodiscard]] std::string_view id() const noexcept override { return id_; }
-    [[nodiscard]] minishield::waf::ModuleResult inspect(
-        const minishield::waf::RequestView&,
-        const minishield::waf::InspectionContext&) const override {
-        using namespace minishield::waf;
+    [[nodiscard]] aegiron::waf::ModuleResult inspect(
+        const aegiron::waf::RequestView&,
+        const aegiron::waf::InspectionContext&) const override {
+        using namespace aegiron::waf;
         return ModuleResult{Action::Reject, RiskLevel::High, 77,
                             ReasonCode::ModuleReportedError};
     }
@@ -67,17 +67,17 @@ private:
     std::string_view id_;
 };
 
-class RejectingEngine final : public minishield::waf::IWafEngine {
+class RejectingEngine final : public aegiron::waf::IWafEngine {
 public:
     [[nodiscard]] std::string_view name() const noexcept override {
         return "test.rejecting-engine";
     }
     [[nodiscard]] bool initialize() override { ready_ = true; return true; }
     void shutdown() noexcept override { ready_ = false; }
-    [[nodiscard]] minishield::waf::Decision inspect(
-        const minishield::waf::RequestView&) const override {
+    [[nodiscard]] aegiron::waf::Decision inspect(
+        const aegiron::waf::RequestView&) const override {
         if (!ready_) throw std::runtime_error("engine is not ready");
-        using namespace minishield::waf;
+        using namespace aegiron::waf;
         return Decision{Action::Reject, RiskLevel::High, 9001,
                         ReasonCode::ModuleReportedError, "test.custom-engine"};
     }
@@ -85,32 +85,32 @@ private:
     bool ready_ = false;
 };
 
-class ThrowingAuditSink final : public minishield::waf::IAuditSink {
+class ThrowingAuditSink final : public aegiron::waf::IAuditSink {
 public:
-    void record(const minishield::waf::WafAuditEvent&) override {
+    void record(const aegiron::waf::WafAuditEvent&) override {
         throw std::runtime_error("audit sink failure");
     }
 };
 
-class InvalidDecisionEngine final : public minishield::waf::IWafEngine {
+class InvalidDecisionEngine final : public aegiron::waf::IWafEngine {
 public:
     [[nodiscard]] std::string_view name() const noexcept override {
         return "test.invalid-engine";
     }
     [[nodiscard]] bool initialize() override { return true; }
     void shutdown() noexcept override {}
-    [[nodiscard]] minishield::waf::Decision inspect(
-        const minishield::waf::RequestView&) const override {
-        using namespace minishield::waf;
+    [[nodiscard]] aegiron::waf::Decision inspect(
+        const aegiron::waf::RequestView&) const override {
+        using namespace aegiron::waf;
         return Decision{static_cast<Action>(255), RiskLevel::Low, 0,
                         ReasonCode::None, "test.invalid-engine"};
     }
 };
 
-minishield::waf::RequestView make_request(
-    minishield::waf::HttpVersion version = minishield::waf::HttpVersion::Http11,
-    std::span<const minishield::waf::HeaderView> headers = {}) {
-    using namespace minishield::waf;
+aegiron::waf::RequestView make_request(
+    aegiron::waf::HttpVersion version = aegiron::waf::HttpVersion::Http11,
+    std::span<const aegiron::waf::HeaderView> headers = {}) {
+    using namespace aegiron::waf;
     RequestView request;
     request.version = version;
     request.method = "GET";
@@ -136,7 +136,7 @@ minishield::waf::RequestView make_request(
 }
 
 void test_protocol_adapters() {
-    using namespace minishield::waf;
+    using namespace aegiron::waf;
     const std::array<HeaderView, 1> headers{{{"host", "example.test"}}};
 
     auto h1 = make_request(HttpVersion::Http11, headers);
@@ -173,7 +173,7 @@ void test_protocol_adapters() {
 }
 
 void test_builtin_waf_decisions() {
-    using namespace minishield::waf;
+    using namespace aegiron::waf;
     const std::array<HeaderView, 1> headers{{{"host", "example.test"}}};
     BuiltinWafEngine engine;
     CHECK(engine.module_count() == 2);
@@ -279,7 +279,7 @@ void test_builtin_waf_decisions() {
 }
 
 void test_module_registry_and_failure_policy() {
-    using namespace minishield::waf;
+    using namespace aegiron::waf;
     const std::array<HeaderView, 1> headers{{{"host", "example.test"}}};
     const auto request = make_request(HttpVersion::Http11, headers);
 
@@ -325,14 +325,14 @@ void test_module_registry_and_failure_policy() {
 }
 
 void test_audit_sink_records_metadata_only() {
-    using namespace minishield::waf;
+    using namespace aegiron::waf;
     const auto path = std::filesystem::temp_directory_path() /
-                      "minishield-waf-audit-test.log";
+                      "aegiron-waf-audit-test.log";
     std::error_code ec;
     std::filesystem::remove(path, ec);
 
     {
-        minishield::Shield shield;
+        aegiron::Shield shield;
         shield.log_to(path.string());
         CHECK(shield.protect());
 
@@ -369,7 +369,7 @@ void test_audit_sink_records_metadata_only() {
 }
 
 void test_audit_failure_does_not_change_decision() {
-    using namespace minishield::waf;
+    using namespace aegiron::waf;
     WafFirewall firewall;
     CHECK(firewall.set_audit_sink(std::make_shared<ThrowingAuditSink>()));
     CHECK(firewall.initialize());
@@ -382,7 +382,7 @@ void test_audit_failure_does_not_change_decision() {
 }
 
 void test_custom_engine_and_fail_closed_lifecycle() {
-    using namespace minishield::waf;
+    using namespace aegiron::waf;
     const RequestView request = make_request();
 
     WafFirewall firewall;
@@ -412,9 +412,9 @@ int main() {
     test_audit_sink_records_metadata_only();
     test_audit_failure_does_not_change_decision();
     if (failures != 0) {
-        std::cerr << "MiniShield WAF tests failed: " << failures << '\n';
+        std::cerr << "Aegiron WAF tests failed: " << failures << '\n';
         return 1;
     }
-    std::cout << "MiniShield WAF tests passed\n";
+    std::cout << "Aegiron WAF tests passed\n";
     return 0;
 }

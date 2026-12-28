@@ -7,10 +7,10 @@ AIP (Agent Intervention Prompt Library) provides versioned JSON intervention tem
 ## Local-only activation
 
 ```cpp
-#include <minishield/aip.hpp>
+#include <aegiron/aip.hpp>
 
 int main() {
-    ms::AIP aip;
+    aegiron::AIP aip;
     const auto result = aip.activate();
     if (!result) return 1;
 
@@ -29,15 +29,15 @@ With no host controller, successful activation sets `AIPStatus::Prepared`. It do
 A host adapter must do the real enforcement at the Gateway/tool broker/runtime boundary. It must block the original target and allow the synthetic decoy only on the access surfaces it actually controls.
 
 ```cpp
-class GatewayController final : public ms::AIPAccessController {
+class GatewayController final : public aegiron::AIPAccessController {
 public:
     bool enforce_decoy_only(std::string_view session_id) noexcept override {
         return gateway_.apply_decoy_only_policy(session_id);
     }
 
-    std::optional<ms::AIPEnforcementReceipt>
+    std::optional<aegiron::AIPEnforcementReceipt>
     enforcement_receipt(std::string_view session_id) const override {
-        return ms::AIPEnforcementReceipt{
+        return aegiron::AIPEnforcementReceipt{
             std::string(session_id),
             gateway_.policy_generation(session_id),
             {"tool-broker", "network-gateway"}
@@ -46,7 +46,7 @@ public:
 
     bool enforcement_is_active(
         std::string_view session_id,
-        const ms::AIPEnforcementReceipt& receipt) const noexcept override {
+        const aegiron::AIPEnforcementReceipt& receipt) const noexcept override {
         return gateway_.policy_generation(session_id) == receipt.policy_generation &&
                gateway_.decoy_policy_is_active(session_id);
     }
@@ -77,7 +77,7 @@ Prefer shared controller ownership:
 
 ```cpp
 auto controller = std::make_shared<GatewayController>(gateway);
-ms::AIP aip(controller);
+aegiron::AIP aip(controller);
 const auto result = aip.activate();
 if (!result || !result.enforced()) {
     // Do not claim isolation.
