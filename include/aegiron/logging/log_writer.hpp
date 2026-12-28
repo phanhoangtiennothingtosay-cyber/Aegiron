@@ -77,10 +77,20 @@ private:
 
     static std::string normalize_path(std::string path) {
         if (path.empty() || path.find('\0') != std::string::npos) return {};
+
         std::error_code ec;
         const auto absolute = std::filesystem::absolute(path, ec);
-        if (!ec) return absolute.lexically_normal().string();
-        return std::filesystem::path(path).lexically_normal().string();
+        if (ec || absolute.filename().empty()) return {};
+
+        // Resolve trusted parent-directory aliases (for example macOS /var ->
+        // /private/var) once, then open that physical directory path without
+        // following symlinks in secure_append_log_line(). Keep the final
+        // filename unresolved so a symlink at the log entry itself is rejected.
+        const auto physical_parent =
+            std::filesystem::weakly_canonical(absolute.parent_path(), ec);
+        if (ec || physical_parent.empty()) return {};
+
+        return (physical_parent / absolute.filename()).lexically_normal().string();
     }
 
 public:
