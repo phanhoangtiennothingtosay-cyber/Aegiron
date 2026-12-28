@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace minishield {
+namespace aegiron {
 
 enum class AIPStatus {
     Inactive,
@@ -100,4 +100,4 @@ struct AIPAuditStatus {
     std::uint64_t duplicate_findings = 0;
 };
 
-} // namespace minishield
+} // namespace aegiron

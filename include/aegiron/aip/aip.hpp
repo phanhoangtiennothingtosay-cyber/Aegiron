@@ -1,12 +1,12 @@
 #pragma once
 
-#include "minishield/aip/access_controller.hpp"
-#include "minishield/aip/audit/jsonl.hpp"
-#include "minishield/aip/core/config.hpp"
-#include "minishield/aip/core/types.hpp"
-#include "minishield/aip/decoy/environment.hpp"
-#include "minishield/aip/templates/prompts.hpp"
-#include "minishield/core/namespace.hpp"
+#include "aegiron/aip/access_controller.hpp"
+#include "aegiron/aip/audit/jsonl.hpp"
+#include "aegiron/aip/core/config.hpp"
+#include "aegiron/aip/core/types.hpp"
+#include "aegiron/aip/decoy/environment.hpp"
+#include "aegiron/aip/templates/prompts.hpp"
+#include "aegiron/core/namespace.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -19,7 +19,7 @@
 #include <utility>
 #include <vector>
 
-namespace minishield {
+namespace aegiron {
 
 class AIP {
 public:
@@ -389,4 +389,4 @@ private:
     AIPAuditStatus audit_status_{};
 };
 
-} // namespace minishield
+} // namespace aegiron

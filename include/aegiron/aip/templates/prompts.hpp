@@ -2,7 +2,7 @@
 
 #include <string_view>
 
-namespace minishield {
+namespace aegiron {
 
 [[nodiscard]] inline constexpr std::string_view aip_stop_and_handoff_prompt() noexcept {
     return R"json({
@@ -41,4 +41,4 @@ namespace minishield {
 })json";
 }
 
-} // namespace minishield
+} // namespace aegiron

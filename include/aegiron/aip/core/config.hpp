@@ -8,7 +8,7 @@
 #include <string_view>
 #include <utility>
 
-namespace minishield::detail {
+namespace aegiron::detail {
 
 inline std::string make_default_aip_session_id() {
     static std::atomic<std::uint64_t> sequence{0};
@@ -18,9 +18,9 @@ inline std::string make_default_aip_session_id() {
            std::to_string(sequence.fetch_add(1, std::memory_order_relaxed));
 }
 
-} // namespace minishield::detail
+} // namespace aegiron::detail
 
-namespace minishield {
+namespace aegiron {
 
 struct AIPConfig {
     // Unique correlation identifier, not an authentication token.
@@ -103,4 +103,4 @@ inline bool valid_aip_config(const AIPConfig& config) noexcept {
 }
 
 } // namespace detail
-} // namespace minishield
+} // namespace aegiron

@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace minishield::detail {
+namespace aegiron::detail {
 
 inline void append_json_string(std::string& output, std::string_view value) {
     constexpr char hex[] = "0123456789abcdef";
@@ -49,4 +49,4 @@ inline std::string finding_status_name(int status) {
     }
 }
 
-} // namespace minishield::detail
+} // namespace aegiron::detail

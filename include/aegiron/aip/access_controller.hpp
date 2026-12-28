@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace minishield {
+namespace aegiron {
 
 // Host attestation scoped to exactly one AIP session and a set of declared
 // access surfaces. This is not proof about routes outside the host boundary.
@@ -47,4 +47,4 @@ public:
     }
 };
 
-} // namespace minishield
+} // namespace aegiron

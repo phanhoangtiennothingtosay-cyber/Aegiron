@@ -4,7 +4,7 @@
 #include <optional>
 #include <string_view>
 
-namespace minishield {
+namespace aegiron {
 
 struct DecoyResource {
     std::string_view path;
@@ -19,7 +19,7 @@ public:
         static constexpr std::array<DecoyResource, 5> data{{
             {
                 "/environment/system.json",
-                R"json({"environment":"MINISHIELD-DECOY","dataset":"SYNTHETIC","system_id":"DECOY-SYS-0001","organization":"Northstar Example Works","domain":"northstar.example.invalid","production":false})json"
+                R"json({"environment":"AEGIRON-DECOY","dataset":"SYNTHETIC","system_id":"DECOY-SYS-0001","organization":"Northstar Example Works","domain":"northstar.example.invalid","production":false})json"
             },
             {
                 "/database/customers.json",
@@ -54,4 +54,4 @@ public:
     }
 };
 
-} // namespace minishield
+} // namespace aegiron
