@@ -1,4 +1,4 @@
-# MiniShield AIP — API and integration notes
+# Aegiron AIP — API and integration notes
 
 ## Purpose
 
