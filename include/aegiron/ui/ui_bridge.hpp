@@ -1,12 +1,12 @@
 #pragma once
 
-#include "minishield/shield.hpp"
-#include "minishield/ui/button_binding.hpp"
-#include "minishield/ui/toggle_binding.hpp"
+#include "aegiron/shield.hpp"
+#include "aegiron/ui/button_binding.hpp"
+#include "aegiron/ui/toggle_binding.hpp"
 
 #include <string_view>
 
-namespace minishield {
+namespace aegiron {
 
 // Framework-neutral, in-process bridge for GUI libraries owned by the host app.
 // The host creates widgets and connects their native events to these bindings.
@@ -49,4 +49,4 @@ private:
     Shield* shield_;
 };
 
-} // namespace minishield
+} // namespace aegiron

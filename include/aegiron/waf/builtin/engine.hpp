@@ -1,15 +1,15 @@
 #pragma once
-#include "minishield/core/config.hpp"
-#include "minishield/waf/builtin/modules.hpp"
-#include "minishield/waf/core/engine.hpp"
-#include "minishield/waf/core/module_registry.hpp"
-#include "minishield/waf/core/policy.hpp"
+#include "aegiron/core/config.hpp"
+#include "aegiron/waf/builtin/modules.hpp"
+#include "aegiron/waf/core/engine.hpp"
+#include "aegiron/waf/core/module_registry.hpp"
+#include "aegiron/waf/core/policy.hpp"
 #include <atomic>
 #include <cstddef>
 #include <memory>
 #include <string_view>
 
-namespace minishield::waf {
+namespace aegiron::waf {
 class BuiltinWafEngine final : public IWafEngine {
 public:
     explicit BuiltinWafEngine(WafLimits limits = {}) : limits_(limits) {
@@ -17,7 +17,7 @@ public:
         (void)registry_.add(std::make_shared<HeaderValidationModule>());
     }
     [[nodiscard]] std::string_view name() const noexcept override {
-        return "MiniShield Built-in WAF";
+        return "Aegiron Built-in WAF";
     }
     [[nodiscard]] bool add_module(std::shared_ptr<const IModule> module) {
         return !ready_.load(std::memory_order_acquire) &&
@@ -89,4 +89,4 @@ private:
     ModuleRegistry registry_;
     std::atomic<bool> ready_{false};
 };
-} // namespace minishield::waf
+} // namespace aegiron::waf

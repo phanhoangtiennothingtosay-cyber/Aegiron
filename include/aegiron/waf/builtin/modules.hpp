@@ -1,9 +1,9 @@
 #pragma once
-#include "minishield/waf/core/module.hpp"
+#include "aegiron/waf/core/module.hpp"
 #include <string_view>
 #include <limits>
 
-namespace minishield::waf {
+namespace aegiron::waf {
 inline constexpr std::size_t hard_max_waf_method_length = 256;
 inline constexpr std::size_t hard_max_waf_scheme_length = 64;
 inline constexpr std::size_t hard_max_waf_authority_length = 4096;
@@ -272,4 +272,4 @@ public:
         return {};
     }
 };
-} // namespace minishield::waf
+} // namespace aegiron::waf

@@ -1,10 +1,10 @@
 #pragma once
-#include "minishield/waf/core/types.hpp"
+#include "aegiron/waf/core/types.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
 
-namespace minishield::waf {
+namespace aegiron::waf {
 
 // Metadata-only audit record. No body or raw header values are exposed.
 struct WafAuditEvent {
@@ -29,4 +29,4 @@ public:
     virtual void record(const WafAuditEvent& event) = 0;
 };
 
-} // namespace minishield::waf
+} // namespace aegiron::waf
