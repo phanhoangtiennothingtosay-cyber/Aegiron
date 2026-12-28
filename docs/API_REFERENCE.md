@@ -1,4 +1,4 @@
-# MiniShield API Reference
+# Aegiron API Reference
 
 **Version:** v0.3.2  
 **Language:** C++20  
@@ -6,7 +6,7 @@
 
 This document describes the public API exposed by `<minishield/minishield.hpp>`, including configuration, request checks, rate limiting, statistics, and hybrid logging.
 
-> MiniShield provides application-level request admission controls. It is not a network server, protocol parser, WAF, or complete DDoS mitigation service. It cannot prevent an upstream link from being saturated.
+> Aegiron provides application-level request admission controls. It is not a network server, protocol parser, WAF, or complete DDoS mitigation service. It cannot prevent an upstream link from being saturated.
 
 ## 1. Include and namespace
 
@@ -226,7 +226,7 @@ struct RequestMetadata {
 | `header_count` | Number of parsed headers |
 | `target_length` | Request-target length in bytes |
 
-MiniShield does not parse HTTP or any other protocol. Your server must populate these fields accurately. Enforce parser and streaming limits while reading input as well; a post-parse metadata check cannot undo memory already consumed by an oversized request.
+Aegiron does not parse HTTP or any other protocol. Your server must populate these fields accurately. Enforce parser and streaming limits while reading input as well; a post-parse metadata check cannot undo memory already consumed by an oversized request.
 
 ### `GuardResult`
 
@@ -468,10 +468,10 @@ cmake --build build --parallel 1
 ctest --test-dir build --output-on-failure
 ```
 
-MiniShield is header-only. The CMake target is `MiniShield::MiniShield`:
+Aegiron is header-only. The CMake target is `MiniShield::MiniShield`:
 
 ```cmake
-add_subdirectory(path/to/MiniShield)
+add_subdirectory(path/to/Aegiron)
 target_link_libraries(your_app PRIVATE MiniShield::MiniShield)
 ```
 
@@ -488,7 +488,7 @@ CMake first probes whether the current host can execute a small multi-threaded T
 
 ## 13. Scope and limitations
 
-MiniShield helps an application reject excessive or malformed requests after the surrounding server has identified a client and parsed enough metadata. It does not provide:
+Aegiron helps an application reject excessive or malformed requests after the surrounding server has identified a client and parsed enough metadata. It does not provide:
 
 - Socket handling, HTTP parsing, TLS, connection management, or request routing.
 - Distributed/shared rate limiting across workers or hosts.
@@ -600,7 +600,7 @@ Include the optional, framework-neutral API with:
 #include <minishield/ui.hpp>
 ```
 
-The host application creates widgets and connects native GUI events to the bindings. MiniShield does not create windows, own an event loop, or provide HTTP/IPC endpoints.
+The host application creates widgets and connects native GUI events to the bindings. Aegiron does not create windows, own an event loop, or provide HTTP/IPC endpoints.
 
 ### Buttons: built-in actions and custom callbacks
 
