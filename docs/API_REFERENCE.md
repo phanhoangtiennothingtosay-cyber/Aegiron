@@ -16,11 +16,9 @@ The recommended include is:
 #include <aegiron/aegiron.hpp>
 ```
 
-The canonical namespace is `aegiron`. The shorter alias `ms` is also provided:
+The public API uses the `aegiron` namespace. No abbreviated namespace alias is exported:
 
 ```cpp
-aegiron::Shield shield;
-// Equivalent:
 aegiron::Shield shield;
 ```
 
