@@ -23,7 +23,7 @@
 - Defer Fluent DSL until the WAF module and policy interfaces stabilize.
 
 ### Scope and limitations
-- Protocol adapters consume host-parsed requests; MiniShield does not implement HTTP wire parsing, TCP, TLS, QUIC, HPACK, or QPACK.
+- Protocol adapters consume host-parsed requests; Aegiron does not implement HTTP wire parsing, TCP, TLS, QUIC, HPACK, or QPACK.
 - SQLi, XSS, path traversal, multipart, file upload, and resumable streaming inspection are not yet implemented in this development foundation.
 - This development entry is not a final v0.4.0 release declaration.
 
