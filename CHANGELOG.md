@@ -13,16 +13,19 @@
 - Add bounded IPv4/IPv6 trusted-proxy CIDR management with right-to-left X-Forwarded-For resolution and fail-closed handling of ambiguous or malformed proxy metadata.
 - Harden HTTP framing validation against duplicate/mismatched Host, duplicate or invalid Content-Length, body-length mismatch, and Transfer-Encoding conflicts or unsupported codings.
 - Add independent proxy/framing regression tests to the Release, TSan, and ASan/UBSan test configurations.
+- Add installable CMake package exports and consumer examples for find_package and FetchContent.
+- Add Windows/MSVC and macOS/AppleClang portability CI jobs.
+- Label bounded synthetic load tests so correctness and throughput suites can be selected independently.
 
 ### Compatibility
 - Keep the legacy Core Protection, Rate Limiter, Logging, UI Bridge, and AIP request-admission behavior/API compatible; add WAF audit recording through an opt-in extension.
+- Default MINISHIELD_BUILD_TESTS to ON for standalone builds and OFF when consumed as a CMake subproject.
 - Defer Fluent DSL until the WAF module and policy interfaces stabilize.
 
 ### Scope and limitations
 - Protocol adapters consume host-parsed requests; MiniShield does not implement HTTP wire parsing, TCP, TLS, QUIC, HPACK, or QPACK.
 - SQLi, XSS, path traversal, multipart, file upload, and resumable streaming inspection are not yet implemented in this development foundation.
 - This development entry is not a final v0.4.0 release declaration.
-
 
 ## [0.3.2] - Unreleased
 
@@ -48,7 +51,6 @@
 - Toggle binding for two-way read/write access to protection state.
 - Management snapshots for request statistics and logging diagnostics.
 - Runtime protection enable/disable state, exposed through the trusted in-process management API.
-- UI Bridge integration guide and dedicated tests.
 
 ### Fixed
 - Probe ThreadSanitizer runtime execution before instrumenting test binaries; gracefully fall back to ordinary tests when the host runtime cannot run.
@@ -56,7 +58,7 @@
 
 ### Compatibility
 - Existing request admission, logging, and AIP APIs remain available.
-- UI Bridge is opt-in through <minishield/ui.hpp>; no GUI framework or third-party dependency is introduced.
+- UI Bridge is opt-in through minishield/ui.hpp; no GUI framework or third-party dependency is introduced.
 - C++20 and header-only distribution are retained.
 
 ### Limitations
@@ -71,7 +73,7 @@
 - A bounded, read-only in-memory decoy dataset containing synthetic records only.
 - Host-provided AIPAccessController integration with explicit Prepared versus Enforced states and fail-closed session blocking.
 - Bounded JSONL interaction audit and deduplicated security-finding export.
-- Standalone <minishield/aip.hpp> API and dedicated AIP tests.
+- Standalone minishield/aip.hpp API and dedicated AIP tests.
 
 ### Compatibility
 - Existing ms::Shield APIs and v0.2.1 behavior remain unchanged.
