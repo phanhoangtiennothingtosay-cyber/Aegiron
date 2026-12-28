@@ -3,7 +3,7 @@
 ## [0.4.0] - Development
 
 ### Added
-- Introduce an additive WAF foundation while retaining the v0.3.2 Shield, Rate Limiter, Logging, UI Bridge, and AIP APIs.
+- Introduce an additive WAF foundation while preserving the v0.3.2 Shield, Rate Limiter, Logging, UI Bridge, and AIP feature behavior.
 - Add a bounded, non-owning RequestView contract and host-adapter contracts for HTTP/1.1, HTTP/2, and HTTP/3.
 - Add a module interface, configuration-time registry, deterministic policy combiner, and fail-closed built-in engine lifecycle.
 - Add built-in request-structure and regular-header validation modules.

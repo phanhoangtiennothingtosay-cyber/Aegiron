@@ -327,6 +327,6 @@ int main() {
     CHECK(concurrent.audit_status().events_recorded == 80);
     CHECK(concurrent.audit_status().events_dropped == 0);
 
-    std::cout << "Aegiron AIP v0.3.0: all tests passed\n";
+    std::cout << "Aegiron AIP: all tests passed\n";
     return 0;
 }

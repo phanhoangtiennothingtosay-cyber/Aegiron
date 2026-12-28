@@ -4,7 +4,7 @@
 
 > **Development status:** the current development line is **v0.4.0**. The API is evolving; this is not a declaration of a stable v0.4.0 release.
 
-Aegiron was formerly named **Aegiron**. The repository has been renamed, while established source-level and CMake identifiers are retained for compatibility during the transition.
+Aegiron is the successor to the project previously published as **MiniShield**. Starting with v0.4.0, the public identifiers have been standardized around the Aegiron name.
 
 ## What Aegiron provides
 
@@ -36,7 +36,7 @@ AIP templates are cooperative instructions, not enforcement. An enforcement rece
 
 ## Quick start
 
-The public headers and namespace retain their established Aegiron identifiers for source compatibility.
+The public headers and namespace use the Aegiron naming scheme.
 
 ```cpp
 #include <aegiron/aegiron.hpp>
@@ -66,7 +66,7 @@ int main() {
 
 ## Add Aegiron to a CMake project
 
-For compatibility, the exported package and target currently keep their original names: `Aegiron` and `Aegiron::Aegiron`.
+The exported package and target use the Aegiron names: `Aegiron` and `Aegiron::Aegiron`.
 
 ### Installed package
 
@@ -178,7 +178,7 @@ A passing ordinary test suite is not a sanitizer pass. Confirm that the compiler
 The v0.4.0 development line uses Aegiron as the sole public naming scheme. This is an intentional source- and build-integration breaking change:
 
 - Header root: `<aegiron/...>`; umbrella header: `<aegiron/aegiron.hpp>`.
-- C++ namespace: `aegiron::`; the former `ms::` alias is not provided.
+- C++ namespace: `aegiron::`; the previous abbreviated namespace alias is not provided.
 - CMake package and target: `Aegiron` and `Aegiron::Aegiron`.
 - Build options: `AEGIRON_*`.
 
