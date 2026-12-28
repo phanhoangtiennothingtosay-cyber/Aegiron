@@ -3,7 +3,7 @@
 ## [0.4.0] - Development
 
 ### Added
-- Introduce an additive WAF foundation while retaining the v0.3.2 Shield, Rate Limiter, Logging, UI Bridge, and AIP APIs.
+- Introduce an additive WAF foundation while preserving the v0.3.2 Shield, Rate Limiter, Logging, UI Bridge, and AIP feature behavior.
 - Add a bounded, non-owning RequestView contract and host-adapter contracts for HTTP/1.1, HTTP/2, and HTTP/3.
 - Add a module interface, configuration-time registry, deterministic policy combiner, and fail-closed built-in engine lifecycle.
 - Add built-in request-structure and regular-header validation modules.
@@ -17,9 +17,16 @@
 - Add Windows/MSVC and macOS/AppleClang portability CI jobs.
 - Label bounded synthetic load tests so correctness and throughput suites can be selected independently.
 
+### Breaking API migration
+- Move the public header tree to `include/aegiron/`; the umbrella header is `aegiron/aegiron.hpp`.
+- Standardize public C++ symbols under `aegiron::` and remove the former short namespace alias.
+- Rename the CMake package and exported target to `Aegiron` and `Aegiron::Aegiron`.
+- Rename all project CMake options and related cache variables to the `AEGIRON_*` prefix.
+- This is a deliberate source/build integration break from v0.3.x; no old-name compatibility headers, aliases, targets, or options are exported.
+
 ### Compatibility
-- Keep the legacy Core Protection, Rate Limiter, Logging, UI Bridge, and AIP request-admission behavior/API compatible; add WAF audit recording through an opt-in extension.
-- Default MINISHIELD_BUILD_TESTS to ON for standalone builds and OFF when consumed as a CMake subproject.
+- Preserve the established Core Protection, Rate Limiter, Logging, UI Bridge, and AIP behavior while adopting the Aegiron v0.4.0 public API.
+- Default AEGIRON_BUILD_TESTS to ON for standalone builds and OFF when consumed as a CMake subproject.
 - Defer Fluent DSL until the WAF module and policy interfaces stabilize.
 
 ### Scope and limitations

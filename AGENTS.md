@@ -3,7 +3,7 @@
 ## Project identity
 - Aegiron is a header-only C++20 library for application-level request admission and host-integrated policy enforcement.
 - Keep the public library free of required third-party runtime dependencies.
-- The public CMake target is MiniShield::MiniShield.
+- The public CMake target is Aegiron::Aegiron.
 - The current v0.4.0 line is development work, not a stable-release declaration.
 
 ## Before changing code
@@ -49,12 +49,12 @@ ctest --test-dir build -LE load --output-on-failure
 ctest --test-dir build -L load --output-on-failure
 ~~~
 
-Sanitizer builds use the CMake options MINISHIELD_ENABLE_ASAN, MINISHIELD_ENABLE_UBSAN, and MINISHIELD_ENABLE_TSAN. Run sanitizer test suites with -LE load; do not claim sanitizer validation when the TSan runtime probe has fallen back to an uninstrumented build.
+Sanitizer builds use the CMake options AEGIRON_ENABLE_ASAN, AEGIRON_ENABLE_UBSAN, and AEGIRON_ENABLE_TSAN. Run sanitizer test suites with -LE load; do not claim sanitizer validation when the TSan runtime probe has fallen back to an uninstrumented build.
 
 Verify both package consumption paths when changing CMake packaging:
 
 - examples/find_package after installing Aegiron.
-- examples/fetch_content with FetchContent; in CI, set FETCHCONTENT_SOURCE_DIR_MINISHIELD to the checkout under test.
+- examples/fetch_content with FetchContent; in CI, set FETCHCONTENT_SOURCE_DIR_AEGIRON to the checkout under test.
 
 The 1M HTTP test is a finite loopback-only test bound to 127.0.0.1. Do not replace it with uncontrolled traffic generation or external-target load tests.
 

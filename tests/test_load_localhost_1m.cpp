@@ -1,4 +1,4 @@
-#include <minishield/minishield.hpp>
+#include <aegiron/aegiron.hpp>
 
 #include <algorithm>
 #include <array>
@@ -147,7 +147,7 @@ bool send_all(int fd, std::string_view bytes) {
 }
 
 bool request_is_valid(std::string_view message,
-                      minishield::Shield& shield,
+                      aegiron::Shield& shield,
                       bool& accepted) {
     const auto request_line_end = message.find("\r\n");
     if (request_line_end == std::string_view::npos ||
@@ -186,7 +186,7 @@ bool request_is_valid(std::string_view message,
         return false;
     }
 
-    const minishield::RequestMetadata metadata{
+    const aegiron::RequestMetadata metadata{
         .payload_size = 0,
         .header_count = header_count,
         .target_length = 5
@@ -196,7 +196,7 @@ bool request_is_valid(std::string_view message,
     return true;
 }
 
-void serve_connection(int fd, minishield::Shield& shield) {
+void serve_connection(int fd, aegiron::Shield& shield) {
     Socket socket(fd);
     if (!configure_socket(socket.get())) return;
 
@@ -255,7 +255,7 @@ void serve_connection(int fd, minishield::Shield& shield) {
     }
 }
 
-void accept_connections(int listener, minishield::Shield& shield) {
+void accept_connections(int listener, aegiron::Shield& shield) {
     std::vector<std::thread> workers;
     workers.reserve(connection_count);
 
@@ -377,7 +377,7 @@ int main() {
     static_assert(total_requests % connection_count == 0);
     static_assert(requests_per_connection * connection_count == total_requests);
 
-    minishield::Shield shield;
+    aegiron::Shield shield;
     shield.rate_limit(accepted_capacity, 1.0e-9)
           .max_clients(16)
           .max_payload(1024)
@@ -385,7 +385,7 @@ int main() {
           .max_target(256);
 
     if (!shield.protect()) {
-        std::cerr << "FAIL: MiniShield initialization failed\n";
+        std::cerr << "FAIL: Aegiron initialization failed\n";
         return 1;
     }
 
@@ -471,7 +471,7 @@ int main() {
                               static_cast<std::uint64_t>(accepted_capacity) &&
         tracked == 1;
 
-    std::cout << "MiniShield v0.3.2 — 1,000,000 localhost HTTP requests\n"
+    std::cout << "Aegiron v0.3.2 — 1,000,000 localhost HTTP requests\n"
               << "transport=HTTP/1.1 over TCP 127.0.0.1:"
               << ntohs(address.sin_port) << '\n'
               << "connections=" << connection_count << '\n'
@@ -500,7 +500,7 @@ int main() {
     }
 
     if (!accounting_matches) {
-        std::cerr << "FAIL: HTTP response totals and MiniShield accounting differ\n";
+        std::cerr << "FAIL: HTTP response totals and Aegiron accounting differ\n";
         return 1;
     }
 

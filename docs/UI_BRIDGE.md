@@ -1,4 +1,4 @@
-# Aegiron UI Bridge — v0.3.2
+# Aegiron UI Bridge — v0.4.0 development
 
 The UI Bridge lets an application connect its own GUI widgets to Aegiron. It does not create windows, render controls, run an event loop, or depend on a GUI framework.
 
@@ -7,17 +7,17 @@ Use any toolkit you prefer, such as Qt, Dear ImGui, GTK, or a Flutter native hos
 ## 1. Include and setup
 
 ~~~cpp
-#include <minishield/minishield.hpp>
-#include <minishield/ui.hpp>
+#include <aegiron/aegiron.hpp>
+#include <aegiron/ui.hpp>
 
 int main() {
-    ms::Shield shield;
+    aegiron::Shield shield;
     shield.rate_limit(30.0, 10.0).max_clients(2048);
     // Enable only when this GUI is a trusted administrative surface.
     shield.allow_runtime_disable();
     shield.protect();
 
-    ms::UIBridge ui(shield);
+    aegiron::UIBridge ui(shield);
 }
 ~~~
 
@@ -27,13 +27,13 @@ Create the bridge after configuring and initializing the Shield. Keep the Shield
 
 ~~~cpp
 auto protect_button = ui.button("protect")
-    .on_click(ms::action::enable_protection);
+    .on_click(aegiron::action::enable_protection);
 
 auto stop_button = ui.button("stop")
-    .on_click(ms::action::disable_protection);
+    .on_click(aegiron::action::disable_protection);
 
 auto flush_button = ui.button("flush-logs")
-    .on_click(ms::action::flush_logs);
+    .on_click(aegiron::action::flush_logs);
 ~~~
 
 Connect the toolkit's native click event to the binding's click() method. A Qt integration, for example, can connect a QPushButton::clicked signal to a lambda that calls protect_button.click(). Aegiron does not include or link Qt.
@@ -49,9 +49,9 @@ Supported built-in actions:
 
 | Action | Effect |
 |---|---|
-| ms::action::enable_protection | Enables request metadata checks and rate limiting |
-| ms::action::disable_protection | Bypasses request metadata checks and rate limiting |
-| ms::action::flush_logs | Flushes pending log timeline records |
+| aegiron::action::enable_protection | Enables request metadata checks and rate limiting |
+| aegiron::action::disable_protection | Bypasses request metadata checks and rate limiting |
+| aegiron::action::flush_logs | Flushes pending log timeline records |
 
 Disabling protection is an explicit bypass: allow() and admit() return true without applying the guard or rate limiter. It is denied by default. To enable it, call shield.allow_runtime_disable() before protect(). Do so only when every path to this administrative action is authenticated and authorized by the host. Bypassed requests are not added to rate-limit statistics or request logs.
 
@@ -67,7 +67,7 @@ auto combined_button = ui.button("prepare-and-protect")
     .on_click([&application] {
         application.prepare_runtime();
     })
-    .then(ms::action::enable_protection);
+    .then(aegiron::action::enable_protection);
 ~~~
 
 on_click() replaces previously registered handlers on that binding. then() appends another handler. Handlers run in order and stop when a built-in action returns an error. User callback exceptions are caught and returned as UIError::CallbackFailed.
@@ -78,7 +78,7 @@ Callbacks must not outlive objects they capture by reference. Bindings own their
 
 ~~~cpp
 auto protection_toggle = ui.toggle("protection")
-    .bind(ms::property::protection_enabled)
+    .bind(aegiron::property::protection_enabled)
     .on_change([](bool enabled) {
         // Update a label or other host-application state.
     });
@@ -106,7 +106,7 @@ The returned StatisticsSnapshot and LoggingStatus are value snapshots. Use them 
 
 ## 6. Result handling
 
-Bindings return ms::UIResult:
+Bindings return aegiron::UIResult:
 
 - UIError::None: operation succeeded.
 - UIError::InvalidWidgetId: ID is empty, longer than 128 bytes, or contains a control character.

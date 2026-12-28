@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://minishield.invalid/aip/intervention.schema.json",
-  "title": "MiniShield AIP Intervention Message",
+  "$id": "https://aegiron.invalid/aip/intervention.schema.json",
+  "title": "Aegiron AIP Intervention Message",
   "type": "object",
   "additionalProperties": false,
   "required": ["protocol", "version", "message_id", "directive", "scope", "instructions", "report_format"],

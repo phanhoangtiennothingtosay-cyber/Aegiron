@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://minishield.invalid/aip/audit-event.schema.json",
-  "title": "MiniShield AIP Audit Event",
+  "$id": "https://aegiron.invalid/aip/audit-event.schema.json",
+  "title": "Aegiron AIP Audit Event",
   "type": "object",
   "additionalProperties": false,
   "required": ["sequence", "timestamp_unix_ms", "session_id", "event", "resource", "action"],

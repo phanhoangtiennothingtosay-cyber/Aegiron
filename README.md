@@ -4,7 +4,7 @@
 
 > **Development status:** the current development line is **v0.4.0**. The API is evolving; this is not a declaration of a stable v0.4.0 release.
 
-Aegiron was formerly named **MiniShield**. The repository has been renamed, while established source-level and CMake identifiers are retained for compatibility during the transition.
+Aegiron is the successor to the project previously published as **MiniShield**. Starting with v0.4.0, the public identifiers have been standardized around the Aegiron name.
 
 ## What Aegiron provides
 
@@ -36,13 +36,13 @@ AIP templates are cooperative instructions, not enforcement. An enforcement rece
 
 ## Quick start
 
-The public headers and namespace retain their established MiniShield identifiers for source compatibility.
+The public headers and namespace use the Aegiron naming scheme.
 
 ```cpp
-#include <minishield/minishield.hpp>
+#include <aegiron/aegiron.hpp>
 
 int main() {
-    ms::Shield shield;
+    aegiron::Shield shield;
 
     shield.rate_limit(30.0, 10.0)
           .max_clients(2048)
@@ -54,7 +54,7 @@ int main() {
         return 1;
     }
 
-    ms::RequestMetadata request{
+    aegiron::RequestMetadata request{
         .payload_size = 512,
         .header_count = 8,
         .target_length = 120
@@ -66,14 +66,14 @@ int main() {
 
 ## Add Aegiron to a CMake project
 
-For compatibility, the exported package and target currently keep their original names: `MiniShield` and `MiniShield::MiniShield`.
+The exported package and target use the Aegiron names: `Aegiron` and `Aegiron::Aegiron`.
 
 ### Installed package
 
 Build and install Aegiron from its repository:
 
 ```bash
-cmake -S . -B build -DMINISHIELD_BUILD_TESTS=OFF
+cmake -S . -B build -DAEGIRON_BUILD_TESTS=OFF
 cmake --build build --parallel 1
 cmake --install build --prefix "$HOME/.local"
 ```
@@ -81,13 +81,13 @@ cmake --install build --prefix "$HOME/.local"
 Consume the installed package from another CMake project:
 
 ```cmake
-find_package(MiniShield 0.4 CONFIG REQUIRED)
+find_package(Aegiron 0.4 CONFIG REQUIRED)
 
 add_executable(MyApp main.cpp)
-target_link_libraries(MyApp PRIVATE MiniShield::MiniShield)
+target_link_libraries(MyApp PRIVATE Aegiron::Aegiron)
 ```
 
-For a non-default installation prefix, set `CMAKE_PREFIX_PATH` or `MiniShield_DIR` accordingly.
+For a non-default installation prefix, set `CMAKE_PREFIX_PATH` or `Aegiron_DIR` accordingly.
 
 ### FetchContent
 
@@ -95,16 +95,16 @@ For a non-default installation prefix, set `CMAKE_PREFIX_PATH` or `MiniShield_DI
 include(FetchContent)
 
 FetchContent_Declare(
-    MiniShield
+    Aegiron
     GIT_REPOSITORY https://github.com/phanhoangtiennothingtosay-cyber/Aegiron.git
     GIT_TAG main
     GIT_SHALLOW TRUE
 )
 
-FetchContent_MakeAvailable(MiniShield)
+FetchContent_MakeAvailable(Aegiron)
 
 add_executable(MyApp main.cpp)
-target_link_libraries(MyApp PRIVATE MiniShield::MiniShield)
+target_link_libraries(MyApp PRIVATE Aegiron::Aegiron)
 ```
 
 For production use, pin FetchContent to a reviewed release tag or immutable commit instead of a moving branch.
@@ -148,7 +148,7 @@ AddressSanitizer and UndefinedBehaviorSanitizer:
 
 ```bash
 cmake -S . -B build-asan-ubsan -G Ninja -DCMAKE_BUILD_TYPE=Debug \
-  -DMINISHIELD_ENABLE_ASAN=ON -DMINISHIELD_ENABLE_UBSAN=ON
+  -DAEGIRON_ENABLE_ASAN=ON -DAEGIRON_ENABLE_UBSAN=ON
 cmake --build build-asan-ubsan --parallel 1
 ctest --test-dir build-asan-ubsan -LE load --output-on-failure
 ```
@@ -157,7 +157,7 @@ ThreadSanitizer:
 
 ```bash
 cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug \
-  -DMINISHIELD_ENABLE_TSAN=ON
+  -DAEGIRON_ENABLE_TSAN=ON
 cmake --build build-tsan --parallel 1
 ctest --test-dir build-tsan -LE load --output-on-failure
 ```
@@ -173,17 +173,16 @@ A passing ordinary test suite is not a sanitizer pass. Confirm that the compiler
 - [Version history](CHANGELOG.md)
 - [Contributor and coding-agent guidance](AGENTS.md)
 
-## Compatibility note
+## v0.4.0 API migration
 
-The repository and project-facing documentation use the **Aegiron** name. The following identifiers intentionally remain unchanged for compatibility in the current development line:
+The v0.4.0 development line uses Aegiron as the sole public naming scheme. This is an intentional source- and build-integration breaking change:
 
-- Header include root: `<minishield/...>`
-- C++ namespace: `ms`
-- CMake package: `MiniShield`
-- CMake target: `MiniShield::MiniShield`
-- Build options: `MINISHIELD_*`
+- Header root: `<aegiron/...>`; umbrella header: `<aegiron/aegiron.hpp>`.
+- C++ namespace: `aegiron::`; the previous abbreviated namespace alias is not provided.
+- CMake package and target: `Aegiron` and `Aegiron::Aegiron`.
+- Build options: `AEGIRON_*`.
 
-A future API/package rename, if needed, should be introduced as an explicit compatibility migration rather than silently breaking existing consumers.
+Consumers upgrading from v0.3.x must update include paths, namespace qualifiers, package names, target names, and build-option names. No old-name compatibility aliases are exported in v0.4.0.
 
 ## License
 
