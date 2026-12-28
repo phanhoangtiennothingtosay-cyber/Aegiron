@@ -1,4 +1,4 @@
-# MiniShield WAF — v0.4.0 development foundation
+# Aegiron WAF — v0.4.0 development foundation
 
 ## Scope
 
@@ -23,7 +23,7 @@ They must not be advertised as active protection until implemented and tested.
 
 ## Protocol boundary
 
-MiniShield does not implement HTTP wire parsing, TCP, TLS, QUIC, HPACK, or QPACK.
+Aegiron does not implement HTTP wire parsing, TCP, TLS, QUIC, HPACK, or QPACK.
 The host HTTP stack parses framing and decodes compressed headers, enforces
 transport/parser limits, then supplies the parsed request to the matching
 adapter.
@@ -86,7 +86,7 @@ A WafAuditEvent contains request ID, protocol, action, risk, reason code, rule
 ID, module ID, header count, and body byte count. It never contains raw request
 body bytes or header values. The authenticated client key is included only
 when the host marks ClientIdentity as authenticated. The host supplies request
-IDs; MiniShield does not generate globally unique request identifiers.
+IDs; Aegiron does not generate globally unique request identifiers.
 
 The logger sanitizes and bounds client/module labels, writes a distinct WAF
 record, and exposes write failures through the existing LoggingStatus counters.
@@ -139,14 +139,14 @@ sink before initialize(); do not replace it while inspect() is running.
 
 The implementation hard-caps method length at 256 bytes, scheme at 64 bytes,
 authority at 4096 bytes, protocol at 128 bytes, header count at the existing
-MiniShield hard limit, target length at 64 KiB, and body size at 16 MiB. The
+Aegiron hard limit, target length at 64 KiB, and body size at 16 MiB. The
 module registry is capped at 64 modules; module IDs are at most 128 ASCII
 letters, digits, dots, underscores, or hyphens.
 
 Limits are checked before deeper module work. Header and body byte counts refer
 to the decoded representation supplied by the host. The host must separately
 bound decompression, parser allocations, connection counts, concurrent streams,
-and transport-level buffering before passing data to MiniShield.
+and transport-level buffering before passing data to Aegiron.
 
 ## Decision semantics
 
