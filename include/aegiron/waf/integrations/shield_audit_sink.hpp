@@ -1,10 +1,10 @@
 #pragma once
-#include "minishield/shield.hpp"
-#include "minishield/waf/core/audit.hpp"
+#include "aegiron/shield.hpp"
+#include "aegiron/waf/core/audit.hpp"
 #include <cstdint>
 #include <string_view>
 
-namespace minishield::waf {
+namespace aegiron::waf {
 
 class ShieldAuditSink final : public IAuditSink {
 public:
@@ -48,4 +48,4 @@ private:
     Shield& shield_;
 };
 
-} // namespace minishield::waf
+} // namespace aegiron::waf

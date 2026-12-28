@@ -1,8 +1,8 @@
 #pragma once
-#include "minishield/waf/core/types.hpp"
+#include "aegiron/waf/core/types.hpp"
 #include <string_view>
 
-namespace minishield::waf {
+namespace aegiron::waf {
 class IWafEngine {
 public:
     virtual ~IWafEngine() = default;
@@ -14,4 +14,4 @@ public:
     // Decision object (normally a string literal or an engine-owned string).
     [[nodiscard]] virtual Decision inspect(const RequestView& request) const = 0;
 };
-} // namespace minishield::waf
+} // namespace aegiron::waf

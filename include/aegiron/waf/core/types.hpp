@@ -4,7 +4,7 @@
 #include <span>
 #include <string_view>
 
-namespace minishield::waf {
+namespace aegiron::waf {
 enum class HttpVersion : std::uint8_t { Unknown, Http11, Http2, Http3 };
 enum class BodyState : std::uint8_t { Absent, Streaming, Complete, Truncated };
 enum class Action : std::uint8_t { Allow, Monitor, Reject, Pending, Error };
@@ -75,4 +75,4 @@ struct Decision {
     std::string_view module_id;
 };
 struct InspectionContext { const WafLimits& limits; };
-} // namespace minishield::waf
+} // namespace aegiron::waf

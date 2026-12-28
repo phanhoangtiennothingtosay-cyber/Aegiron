@@ -1,6 +1,6 @@
 #pragma once
-#include "minishield/waf/core/types.hpp"
-namespace minishield::waf {
+#include "aegiron/waf/core/types.hpp"
+namespace aegiron::waf {
 enum class AdapterError : std::uint8_t {
     None, ProtocolMismatch, ParserNotValidated, HeadersNotDecoded,
     InvalidStream, StreamReset
@@ -40,4 +40,4 @@ struct AdaptResult {
     }
     return AdaptResult{r, AdapterError::None};
 }
-} // namespace minishield::waf
+} // namespace aegiron::waf

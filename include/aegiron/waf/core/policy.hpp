@@ -1,7 +1,7 @@
 #pragma once
-#include "minishield/waf/core/types.hpp"
+#include "aegiron/waf/core/types.hpp"
 
-namespace minishield::waf {
+namespace aegiron::waf {
 class PolicyEngine {
 public:
     [[nodiscard]] static Decision initial() noexcept {
@@ -65,4 +65,4 @@ private:
         return -1;
     }
 };
-} // namespace minishield::waf
+} // namespace aegiron::waf

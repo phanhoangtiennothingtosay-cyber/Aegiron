@@ -1,12 +1,12 @@
 #pragma once
-#include "minishield/waf/core/module.hpp"
+#include "aegiron/waf/core/module.hpp"
 #include <algorithm>
 #include <memory>
 #include <span>
 #include <string_view>
 #include <vector>
 
-namespace minishield::waf {
+namespace aegiron::waf {
 inline constexpr std::size_t hard_max_waf_modules = 64;
 inline constexpr std::size_t hard_max_module_id_length = 128;
 
@@ -64,4 +64,4 @@ private:
     std::vector<std::shared_ptr<const IModule>> modules_;
     bool sealed_ = false;
 };
-} // namespace minishield::waf
+} // namespace aegiron::waf
