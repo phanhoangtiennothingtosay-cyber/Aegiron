@@ -18,18 +18,18 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
       - name: Install package
-        run: cmake --install build --prefix "$RUNNER_TEMP/minishield-install"
+        run: cmake --install build --prefix "$RUNNER_TEMP/aegiron-install"
       - name: Test find_package consumer
         run: |
           cmake -S examples/find_package -B build-find-package -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/minishield-install"
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/aegiron-install"
           cmake --build build-find-package --parallel 2
       - name: Test FetchContent consumer
         run: |
           cmake -S examples/fetch_content -B build-fetch-content -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DFETCHCONTENT_SOURCE_DIR_MINISHIELD="${{ github.workspace }}"
+            -DFETCHCONTENT_SOURCE_DIR_AEGIRON="${{ github.workspace }}"
           cmake --build build-fetch-content --parallel 2
 
   windows-msvc:
@@ -37,15 +37,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure with MSVC
-        run: cmake -S . -B build -A x64 -DMINISHIELD_BUILD_TESTS=ON
+        run: cmake -S . -B build -A x64 -DAEGIRON_BUILD_TESTS=ON
       - name: Build
         run: cmake --build build --config Release --parallel 2
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure -LE load
       - name: Install package
-        run: cmake --install build --config Release --prefix "$env:RUNNER_TEMP\minishield-install"
+        run: cmake --install build --config Release --prefix "$env:RUNNER_TEMP\aegiron-install"
       - name: Test installed consumer
-        run: cmake -S examples/find_package -B build-consumer -DCMAKE_PREFIX_PATH="$env:RUNNER_TEMP\minishield-install"
+        run: cmake -S examples/find_package -B build-consumer -DCMAKE_PREFIX_PATH="$env:RUNNER_TEMP\aegiron-install"
       - name: Build installed consumer
         run: cmake --build build-consumer --config Release --parallel 2
 
@@ -60,9 +60,9 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure -LE load
       - name: Install package
-        run: cmake --install build --prefix "$RUNNER_TEMP/minishield-install"
+        run: cmake --install build --prefix "$RUNNER_TEMP/aegiron-install"
       - name: Test installed consumer
-        run: cmake -S examples/find_package -B build-consumer -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/minishield-install"
+        run: cmake -S examples/find_package -B build-consumer -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/aegiron-install"
       - name: Build installed consumer
         run: cmake --build build-consumer --parallel 2
 
@@ -71,7 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure with ThreadSanitizer
-        run: cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMINISHIELD_ENABLE_TSAN=ON
+        run: cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DAEGIRON_ENABLE_TSAN=ON
       - name: Build
         run: cmake --build build-tsan --parallel 2
       - name: Test
@@ -85,8 +85,8 @@ jobs:
         run: >-
           cmake -S . -B build-asan-ubsan -G Ninja
           -DCMAKE_BUILD_TYPE=Debug
-          -DMINISHIELD_ENABLE_ASAN=ON
-          -DMINISHIELD_ENABLE_UBSAN=ON
+          -DAEGIRON_ENABLE_ASAN=ON
+          -DAEGIRON_ENABLE_UBSAN=ON
       - name: Build
         run: cmake --build build-asan-ubsan --parallel 2
       - name: Test
