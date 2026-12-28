@@ -1,89 +1,306 @@
 #pragma once
+
 #include <array>
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
+
 namespace aegiron::waf::proxy {
+
 enum class IpFamily : std::uint8_t { V4, V6 };
+
 struct IpAddress {
     IpFamily family = IpFamily::V4;
-    std::array<std::uint8_t,16> bytes{};
-    friend bool operator==(const IpAddress&,const IpAddress&)=default;
-    [[nodiscard]] static bool parse(std::string_view input, IpAddress& output) noexcept {
-        if(input.empty()||input.size()>45||input.find('%')!=std::string_view::npos)return false;
-        if(input.find(':')==std::string_view::npos){
-            std::array<std::uint8_t,4> v4{}; if(!parse_ipv4(input,v4))return false;
-            output={}; output.family=IpFamily::V4;
-            for(std::size_t i=0;i<4;++i)output.bytes[i]=v4[i]; return true;
+    std::array<std::uint8_t, 16> bytes{};
+
+    friend bool operator==(const IpAddress&, const IpAddress&) = default;
+
+    [[nodiscard]] static bool parse(
+        std::string_view input, IpAddress& output) noexcept {
+        if (input.empty() || input.size() > 45 ||
+            input.find('%') != std::string_view::npos) {
+            return false;
         }
-        std::array<std::uint16_t,8> groups{};
-        const auto compression=input.find("::");
-        if(compression==std::string_view::npos){
-            std::size_t count=0; if(!parse_groups(input,true,groups,count)||count!=8)return false;
-        }else{
-            if(input.find("::",compression+2)!=std::string_view::npos)return false;
-            const auto left=input.substr(0,compression),right=input.substr(compression+2);
-            std::array<std::uint16_t,8> lg{},rg{}; std::size_t lc=0,rc=0;
-            if(!parse_groups(left,false,lg,lc)||!parse_groups(right,true,rg,rc)||lc+rc>=8)return false;
-            for(std::size_t i=0;i<lc;++i)groups[i]=lg[i];
-            const auto start=8-rc; for(std::size_t i=0;i<rc;++i)groups[start+i]=rg[i];
+
+        if (input.find(':') == std::string_view::npos) {
+            std::array<std::uint8_t, 4> v4{};
+            if (!parse_ipv4(input, v4)) return false;
+
+            IpAddress parsed{};
+            parsed.family = IpFamily::V4;
+            for (std::size_t i = 0; i < v4.size(); ++i) {
+                parsed.bytes[i] = v4[i];
+            }
+            output = parsed;
+            return true;
         }
-        output={}; output.family=IpFamily::V6;
-        for(std::size_t i=0;i<8;++i){output.bytes[2*i]=static_cast<std::uint8_t>(groups[i]>>8U);output.bytes[2*i+1]=static_cast<std::uint8_t>(groups[i]&0xffU);}
+
+        std::array<std::uint16_t, 8> groups{};
+        const auto compression = input.find("::");
+        if (compression == std::string_view::npos) {
+            std::size_t count = 0;
+            if (!parse_groups(input, true, groups, count) || count != 8) {
+                return false;
+            }
+        } else {
+            if (input.find("::", compression + 2) != std::string_view::npos) {
+                return false;
+            }
+
+            const auto left = input.substr(0, compression);
+            const auto right = input.substr(compression + 2);
+            std::array<std::uint16_t, 8> left_groups{};
+            std::array<std::uint16_t, 8> right_groups{};
+            std::size_t left_count = 0;
+            std::size_t right_count = 0;
+
+            if (!parse_groups(left, false, left_groups, left_count) ||
+                !parse_groups(right, true, right_groups, right_count) ||
+                left_count + right_count >= groups.size()) {
+                return false;
+            }
+
+            for (std::size_t i = 0; i < left_count; ++i) {
+                groups[i] = left_groups[i];
+            }
+
+            const auto right_start = groups.size() - right_count;
+            for (std::size_t i = 0; i < right_count; ++i) {
+                groups[right_start + i] = right_groups[i];
+            }
+        }
+
+        IpAddress parsed{};
+        parsed.family = IpFamily::V6;
+        for (std::size_t i = 0; i < groups.size(); ++i) {
+            parsed.bytes[2 * i] = static_cast<std::uint8_t>(groups[i] >> 8U);
+            parsed.bytes[2 * i + 1] =
+                static_cast<std::uint8_t>(groups[i] & 0xFFU);
+        }
+        output = parsed;
         return true;
     }
+
     [[nodiscard]] std::string to_string() const {
-        if(family==IpFamily::V4){std::string out;for(std::size_t i=0;i<4;++i){if(i)out.push_back('.');out+=std::to_string(bytes[i]);}return out;}
-        std::array<std::uint16_t,8> g{};
-        for(std::size_t i=0;i<8;++i)g[i]=static_cast<std::uint16_t>((static_cast<std::uint16_t>(bytes[2*i])<<8U)|bytes[2*i+1]);
-        std::size_t best=8,len=1;
-        for(std::size_t i=0;i<8;){if(g[i]){++i;continue;}auto start=i;while(i<8&&!g[i])++i;if(i-start>len){best=start;len=i-start;}}
-        std::string out;
-        for(std::size_t i=0;i<8;){if(i==best){out+="::";i+=len;if(i==8)break;continue;}if(!out.empty()&&out.back()!=':')out.push_back(':');char b[4]{};auto r=std::to_chars(b,b+sizeof(b),g[i],16);if(r.ec==std::errc{})out.append(b,r.ptr);++i;}
-        return out;
-    }
-private:
-    [[nodiscard]] static bool parse_ipv4(std::string_view in,std::array<std::uint8_t,4>& out) noexcept {
-        std::size_t pos=0;
-        for(std::size_t part=0;part<4;++part){
-            auto end=in.find('.',pos);auto stop=end==std::string_view::npos?in.size():end;auto token=in.substr(pos,stop-pos);
-            if(token.empty()||token.size()>3||(token.size()>1&&token.front()=='0'))return false;
-            unsigned v=0;for(char raw:token){auto c=static_cast<unsigned char>(raw);if(c<'0'||c>'9')return false;v=v*10U+static_cast<unsigned>(c-'0');}
-            if(v>255)return false;out[part]=static_cast<std::uint8_t>(v);
-            if(part<3){if(end==std::string_view::npos)return false;pos=end+1;}else if(end!=std::string_view::npos)return false;
-        }return true;
-    }
-    [[nodiscard]] static bool parse_groups(std::string_view part,bool allow_v4,std::array<std::uint16_t,8>& out,std::size_t& count) noexcept {
-        count=0;if(part.empty())return true;std::size_t pos=0;
-        while(pos<part.size()){
-            auto end=part.find(':',pos);auto stop=end==std::string_view::npos?part.size():end;auto token=part.substr(pos,stop-pos);if(token.empty())return false;
-            if(token.find('.')!=std::string_view::npos){
-                if(!allow_v4||end!=std::string_view::npos||count>6)return false;std::array<std::uint8_t,4> v{};
-                if(!parse_ipv4(token,v))return false;out[count++]=static_cast<std::uint16_t>((static_cast<unsigned>(v[0])<<8U)|v[1]);out[count++]=static_cast<std::uint16_t>((static_cast<unsigned>(v[2])<<8U)|v[3]);
-            }else{
-                if(token.size()>4||count>=8)return false;unsigned value=0;
-                for(char raw:token){auto c=static_cast<unsigned char>(raw);unsigned d=0;if(c>='0'&&c<='9')d=c-'0';else if(c>='a'&&c<='f')d=c-'a'+10U;else if(c>='A'&&c<='F')d=c-'A'+10U;else return false;value=(value<<4U)|d;}
-                out[count++]=static_cast<std::uint16_t>(value);
+        if (family == IpFamily::V4) {
+            std::string output;
+            for (std::size_t i = 0; i < 4; ++i) {
+                if (i != 0) output.push_back('.');
+                output += std::to_string(bytes[i]);
             }
-            if(end==std::string_view::npos)break;pos=end+1;if(pos==part.size())return false;
-        }return true;
+            return output;
+        }
+
+        std::array<std::uint16_t, 8> groups{};
+        for (std::size_t i = 0; i < groups.size(); ++i) {
+            groups[i] = static_cast<std::uint16_t>(
+                (static_cast<std::uint16_t>(bytes[2 * i]) << 8U) |
+                bytes[2 * i + 1]);
+        }
+
+        std::size_t best_start = groups.size();
+        std::size_t best_length = 1;
+        for (std::size_t i = 0; i < groups.size();) {
+            if (groups[i] != 0) {
+                ++i;
+                continue;
+            }
+
+            const auto start = i;
+            while (i < groups.size() && groups[i] == 0) ++i;
+            if (i - start > best_length) {
+                best_start = start;
+                best_length = i - start;
+            }
+        }
+
+        std::string output;
+        for (std::size_t i = 0; i < groups.size();) {
+            if (i == best_start) {
+                output += "::";
+                i += best_length;
+                if (i == groups.size()) break;
+                continue;
+            }
+
+            if (!output.empty() && output.back() != ':') {
+                output.push_back(':');
+            }
+
+            char buffer[4]{};
+            const auto converted =
+                std::to_chars(buffer, buffer + sizeof(buffer), groups[i], 16);
+            if (converted.ec == std::errc{}) {
+                output.append(buffer, converted.ptr);
+            }
+            ++i;
+        }
+        return output;
+    }
+
+private:
+    [[nodiscard]] static bool parse_ipv4(
+        std::string_view input, std::array<std::uint8_t, 4>& output) noexcept {
+        std::size_t position = 0;
+        for (std::size_t part = 0; part < output.size(); ++part) {
+            const auto end = input.find('.', position);
+            const auto stop = end == std::string_view::npos
+                ? input.size() : end;
+            const auto token = input.substr(position, stop - position);
+
+            if (token.empty() || token.size() > 3 ||
+                (token.size() > 1 && token.front() == '0')) {
+                return false;
+            }
+
+            unsigned value = 0;
+            for (const char raw : token) {
+                const auto ch = static_cast<unsigned char>(raw);
+                if (ch < '0' || ch > '9') return false;
+                value = value * 10U + static_cast<unsigned>(ch - '0');
+            }
+            if (value > 255U) return false;
+            output[part] = static_cast<std::uint8_t>(value);
+
+            if (part < 3) {
+                if (end == std::string_view::npos) return false;
+                position = end + 1;
+            } else if (end != std::string_view::npos) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    [[nodiscard]] static bool parse_groups(
+        std::string_view part,
+        bool allow_ipv4,
+        std::array<std::uint16_t, 8>& output,
+        std::size_t& count) noexcept {
+        count = 0;
+        if (part.empty()) return true;
+
+        std::size_t position = 0;
+        while (position < part.size()) {
+            const auto end = part.find(':', position);
+            const auto stop = end == std::string_view::npos
+                ? part.size() : end;
+            const auto token = part.substr(position, stop - position);
+            if (token.empty()) return false;
+
+            if (token.find('.') != std::string_view::npos) {
+                if (!allow_ipv4 || end != std::string_view::npos ||
+                    count > 6) {
+                    return false;
+                }
+
+                std::array<std::uint8_t, 4> v4{};
+                if (!parse_ipv4(token, v4)) return false;
+                output[count++] = static_cast<std::uint16_t>(
+                    (static_cast<unsigned>(v4[0]) << 8U) | v4[1]);
+                output[count++] = static_cast<std::uint16_t>(
+                    (static_cast<unsigned>(v4[2]) << 8U) | v4[3]);
+            } else {
+                if (token.size() > 4 || count >= output.size()) return false;
+
+                unsigned value = 0;
+                for (const char raw : token) {
+                    const auto ch = static_cast<unsigned char>(raw);
+                    unsigned digit = 0;
+                    if (ch >= '0' && ch <= '9') {
+                        digit = ch - '0';
+                    } else if (ch >= 'a' && ch <= 'f') {
+                        digit = ch - 'a' + 10U;
+                    } else if (ch >= 'A' && ch <= 'F') {
+                        digit = ch - 'A' + 10U;
+                    } else {
+                        return false;
+                    }
+                    value = (value << 4U) | digit;
+                }
+                output[count++] = static_cast<std::uint16_t>(value);
+            }
+
+            if (end == std::string_view::npos) break;
+            position = end + 1;
+            if (position == part.size()) return false;
+        }
+        return true;
     }
 };
+
 struct IpCidr {
-    IpAddress network{}; std::uint8_t prefix=0;
-    [[nodiscard]] static bool parse(std::string_view in,IpCidr& out) noexcept {
-        auto slash=in.find('/');if(slash!=std::string_view::npos&&in.find('/',slash+1)!=std::string_view::npos)return false;
-        IpAddress a;if(!IpAddress::parse(slash==std::string_view::npos?in:in.substr(0,slash),a))return false;
-        const unsigned max=a.family==IpFamily::V4?32U:128U;unsigned p=max;
-        if(slash!=std::string_view::npos){auto t=in.substr(slash+1);if(t.empty()||t.size()>3)return false;p=0;for(char raw:t){auto c=static_cast<unsigned char>(raw);if(c<'0'||c>'9')return false;p=p*10U+static_cast<unsigned>(c-'0');}if(p>max)return false;}
-        out.network=a;out.prefix=static_cast<std::uint8_t>(p);const std::size_t width=a.family==IpFamily::V4?4U:16U;unsigned rem=p;
-        for(std::size_t i=0;i<width;++i){const unsigned bits=rem>=8?8U:rem;const auto mask=bits==0?0U:(0xffU<<(8U-bits))&0xffU;out.network.bytes[i]&=static_cast<std::uint8_t>(mask);rem-=bits;}return true;
+    IpAddress network{};
+    std::uint8_t prefix = 0;
+
+    [[nodiscard]] static bool parse(
+        std::string_view input, IpCidr& output) noexcept {
+        const auto slash = input.find('/');
+        if (slash != std::string_view::npos &&
+            input.find('/', slash + 1) != std::string_view::npos) {
+            return false;
+        }
+
+        IpAddress address;
+        const auto address_text = slash == std::string_view::npos
+            ? input : input.substr(0, slash);
+        if (!IpAddress::parse(address_text, address)) return false;
+
+        const unsigned max_prefix =
+            address.family == IpFamily::V4 ? 32U : 128U;
+        unsigned prefix = max_prefix;
+        if (slash != std::string_view::npos) {
+            const auto token = input.substr(slash + 1);
+            if (token.empty() || token.size() > 3) return false;
+
+            prefix = 0;
+            for (const char raw : token) {
+                const auto ch = static_cast<unsigned char>(raw);
+                if (ch < '0' || ch > '9') return false;
+                prefix = prefix * 10U + static_cast<unsigned>(ch - '0');
+            }
+            if (prefix > max_prefix) return false;
+        }
+
+        IpCidr parsed{};
+        parsed.network = address;
+        parsed.prefix = static_cast<std::uint8_t>(prefix);
+
+        const std::size_t width =
+            address.family == IpFamily::V4 ? 4U : 16U;
+        unsigned remaining = prefix;
+        for (std::size_t i = 0; i < width; ++i) {
+            const unsigned bits = remaining >= 8U ? 8U : remaining;
+            const unsigned mask = bits == 0U
+                ? 0U : (0xFFU << (8U - bits)) & 0xFFU;
+            parsed.network.bytes[i] &=
+                static_cast<std::uint8_t>(mask);
+            remaining -= bits;
+        }
+
+        output = parsed;
+        return true;
     }
-    [[nodiscard]] bool contains(const IpAddress& a) const noexcept {
-        if(network.family!=a.family)return false;const std::size_t width=a.family==IpFamily::V4?4U:16U;unsigned rem=prefix;
-        for(std::size_t i=0;i<width;++i){const unsigned bits=rem>=8?8U:rem;const auto mask=static_cast<std::uint8_t>(bits==0?0U:(0xffU<<(8U-bits))&0xffU);if((network.bytes[i]&mask)!=(a.bytes[i]&mask))return false;rem-=bits;}return true;
+
+    [[nodiscard]] bool contains(const IpAddress& address) const noexcept {
+        if (network.family != address.family) return false;
+
+        const std::size_t width =
+            address.family == IpFamily::V4 ? 4U : 16U;
+        unsigned remaining = prefix;
+        for (std::size_t i = 0; i < width; ++i) {
+            const unsigned bits = remaining >= 8U ? 8U : remaining;
+            const auto mask = static_cast<std::uint8_t>(
+                bits == 0U ? 0U : (0xFFU << (8U - bits)) & 0xFFU);
+            if ((network.bytes[i] & mask) != (address.bytes[i] & mask)) {
+                return false;
+            }
+            remaining -= bits;
+        }
+        return true;
     }
 };
+
 } // namespace aegiron::waf::proxy
