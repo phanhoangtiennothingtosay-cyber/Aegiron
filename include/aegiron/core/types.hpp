@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace minishield {
+namespace aegiron {
 
 using Clock = std::chrono::steady_clock;
 
@@ -41,4 +41,4 @@ struct LoggingStatus {
     std::uint64_t rotation_failures = 0;
 };
 
-} // namespace minishield
+} // namespace aegiron

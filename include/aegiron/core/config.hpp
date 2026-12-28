@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace minishield {
+namespace aegiron {
 
 inline constexpr std::size_t hard_max_tracked_clients = 16384;
 inline constexpr std::size_t hard_max_client_key_length = 1024;
@@ -33,4 +33,4 @@ struct ShieldConfig {
     GuardConfig request_guard{};
 };
 
-} // namespace minishield
+} // namespace aegiron

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "minishield/core/types.hpp"
+#include "aegiron/core/types.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -16,7 +16,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace minishield {
+namespace aegiron {
 
 // Synchronous writer. Same normalized paths share a process-local lock.
 // Independent processes and distinct symlink/hard-link aliases are not coordinated.
@@ -81,7 +81,7 @@ private:
     }
 
 public:
-    explicit LogWriter(std::string path = "minishield.log",
+    explicit LogWriter(std::string path = "aegiron.log",
                        std::size_t max_bytes = 8U * 1024U * 1024U)
         : path_(normalize_path(std::move(path))), max_bytes_(max_bytes) {
         if (!path_.empty()) path_state_ = acquire_path_state(path_, max_bytes_);
@@ -208,4 +208,4 @@ private:
     std::atomic<std::uint64_t> rotation_failures_{0};
 };
 
-} // namespace minishield
+} // namespace aegiron

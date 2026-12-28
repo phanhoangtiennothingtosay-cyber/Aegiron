@@ -1,7 +1,7 @@
 #pragma once
 
-#include "minishield/logging/log_writer.hpp"
-#include "minishield/tracking/ip_timeline.hpp"
+#include "aegiron/logging/log_writer.hpp"
+#include "aegiron/tracking/ip_timeline.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-namespace minishield {
+namespace aegiron {
 
 enum class LogEvent {
     RequestAccepted,
@@ -178,4 +178,4 @@ private:
     std::int64_t last_timeline_epoch_ = std::numeric_limits<std::int64_t>::min();
 };
 
-} // namespace minishield
+} // namespace aegiron

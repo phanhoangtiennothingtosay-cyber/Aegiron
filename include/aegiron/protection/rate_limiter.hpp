@@ -1,9 +1,9 @@
 #pragma once
 
-#include "minishield/core/config.hpp"
-#include "minishield/core/types.hpp"
-#include "minishield/protection/token_bucket.hpp"
-#include "minishield/tracking/statistics.hpp"
+#include "aegiron/core/config.hpp"
+#include "aegiron/core/types.hpp"
+#include "aegiron/protection/token_bucket.hpp"
+#include "aegiron/tracking/statistics.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -16,7 +16,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace minishield {
+namespace aegiron {
 
 class RateLimiter {
 private:
@@ -42,7 +42,7 @@ private:
             config.max_key_length > hard_max_client_key_length ||
             config.idle_timeout.count() <= 0 ||
             config.idle_timeout > std::chrono::hours(24 * 30)) {
-            throw std::invalid_argument("MiniShield rate-limit configuration is invalid or exceeds hard limits");
+            throw std::invalid_argument("Aegiron rate-limit configuration is invalid or exceeds hard limits");
         }
         return config;
     }
@@ -132,4 +132,4 @@ private:
     Statistics statistics_;
 };
 
-} // namespace minishield
+} // namespace aegiron
