@@ -1,6 +1,6 @@
-# MiniShield UI Bridge — v0.3.2
+# Aegiron UI Bridge — v0.3.2
 
-The UI Bridge lets an application connect its own GUI widgets to MiniShield. It does not create windows, render controls, run an event loop, or depend on a GUI framework.
+The UI Bridge lets an application connect its own GUI widgets to Aegiron. It does not create windows, render controls, run an event loop, or depend on a GUI framework.
 
 Use any toolkit you prefer, such as Qt, Dear ImGui, GTK, or a Flutter native host layer. The host application owns the widgets and connects their events to the C++ bindings.
 
@@ -36,7 +36,7 @@ auto flush_button = ui.button("flush-logs")
     .on_click(ms::action::flush_logs);
 ~~~
 
-Connect the toolkit's native click event to the binding's click() method. A Qt integration, for example, can connect a QPushButton::clicked signal to a lambda that calls protect_button.click(). MiniShield does not include or link Qt.
+Connect the toolkit's native click event to the binding's click() method. A Qt integration, for example, can connect a QPushButton::clicked signal to a lambda that calls protect_button.click(). Aegiron does not include or link Qt.
 
 ~~~cpp
 const auto result = protect_button.click();
@@ -83,10 +83,10 @@ auto protection_toggle = ui.toggle("protection")
         // Update a label or other host-application state.
     });
 
-// GUI event: write the user's new toggle state into MiniShield.
+// GUI event: write the user's new toggle state into Aegiron.
 const auto result = protection_toggle.set(gui_checked);
 
-// GUI refresh: read the current MiniShield state into the widget.
+// GUI refresh: read the current Aegiron state into the widget.
 gui_set_checked(protection_toggle.value());
 ~~~
 
